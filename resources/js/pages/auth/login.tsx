@@ -91,6 +91,13 @@ export default function Login({ status, canResetPassword }: Props) {
                 )}
             </Form>
 
+            <div className="text-center text-sm text-muted-foreground">
+                Belum punya akun?{' '}
+                <TextLink href="/register">
+                    Buat Akun Pasien
+                </TextLink>
+            </div>
+
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">
                     {status}
