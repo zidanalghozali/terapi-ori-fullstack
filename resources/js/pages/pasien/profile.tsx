@@ -1,4 +1,10 @@
 import { Form, Head } from '@inertiajs/react';
+import {
+    UserRound,
+    ShieldCheck,
+    ContactRound,
+    Save,
+} from 'lucide-react';
 import InputError from '@/components/input-error';
 
 interface Props {
@@ -14,224 +20,259 @@ interface Props {
     };
 }
 
-const fieldStyle: React.CSSProperties = {
-    width: '100%',
-    minHeight: '44px',
-    padding: '10px 12px',
-    color: '#1e293b',
-    backgroundColor: '#ffffff',
-    border: '1px solid #cbd5e1',
-    borderRadius: '7px',
-    fontSize: '14px',
-    outlineColor: '#2563eb',
-    colorScheme: 'light',
-};
+const inputClass =
+    'w-full min-h-11 rounded-xl border border-slate-200 bg-[#F8FAFD] px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#7895B2] focus:bg-white focus:ring-2 focus:ring-blue-100';
 
-const labelStyle: React.CSSProperties = {
-    display: 'block',
-    marginBottom: '7px',
-    color: '#334155',
-    fontSize: '14px',
-    fontWeight: 600,
-};
+const labelClass =
+    'mb-2 block text-sm font-semibold text-slate-600';
 
 export default function PatientProfile({ user, patient }: Props) {
     return (
         <>
             <Head title="Profil Saya" />
 
-            <div
-                className="mx-auto max-w-5xl space-y-6"
-                style={{ color: '#1e293b' }}
-            >
-                <div>
-                    <h1 className="text-2xl font-bold" style={{ color: '#1e293b' }}>
-                        Profil Saya
-                    </h1>
-                    <p className="mt-1 text-sm" style={{ color: '#64748b' }}>
-                        Lihat dan perbarui informasi akun serta data pribadi Anda.
-                    </p>
-                </div>
+            <div className="min-h-screen bg-[#F5F7FB] text-slate-800">
+                <main className="mx-auto max-w-[1600px] space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
 
-                <div
-                    className="rounded-xl p-6 shadow-sm sm:p-8"
-                    style={{
-                        backgroundColor: '#ffffff',
-                        border: '1px solid #e2e8f0',
-                    }}
-                >
-                    <Form
-                        action="/profil-pasien"
-                        method="put"
-                        options={{ preserveScroll: true }}
-                        className="space-y-7"
-                    >
-                        {({ processing, errors }) => (
-                            <>
-                                {/* Informasi Akun */}
-                                <div>
-                                    <h2 className="text-lg font-bold" style={{ color: '#1e293b' }}>
-                                        Informasi Akun
-                                    </h2>
-                                    <p className="mt-1 text-sm" style={{ color: '#64748b' }}>
-                                        Informasi yang digunakan untuk masuk ke akun Terapi Ori.
-                                    </p>
-                                </div>
+                    {/* HEADER */}
+                    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+                        <p className="mb-5 text-sm font-medium text-slate-400">
+                            Portal Pasien
+                            <span className="mx-2 text-slate-300">/</span>
+                            <span className="font-semibold text-[#1E4770]">
+                                Profil
+                            </span>
+                        </p>
 
-                                <div>
-                                    <label htmlFor="name" style={labelStyle}>
-                                        Nama Lengkap
-                                    </label>
-                                    <input
-                                        id="name"
-                                        name="name"
-                                        type="text"
-                                        defaultValue={user.name}
-                                        autoComplete="name"
-                                        required
-                                        style={fieldStyle}
-                                    />
-                                    <InputError message={errors.name} />
-                                </div>
+                        <div className="flex items-center gap-4">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#1E4770]">
+                                <UserRound size={25} />
+                            </div>
 
-                                <div>
-                                    <label htmlFor="email" style={labelStyle}>
-                                        Email
-                                    </label>
-                                    <input
-                                        id="email"
-                                        name="email"
-                                        type="email"
-                                        defaultValue={user.email}
-                                        autoComplete="email"
-                                        required
-                                        style={fieldStyle}
-                                    />
-                                    <InputError message={errors.email} />
-                                </div>
+                            <div>
+                                <h1 className="text-2xl font-bold tracking-tight text-[#173653] sm:text-3xl">
+                                    Profil Saya
+                                </h1>
 
-                                {/* Data Pribadi */}
-                                <div
-                                    className="border-t pt-6"
-                                    style={{ borderColor: '#e2e8f0' }}
-                                >
-                                    <h2 className="text-lg font-bold" style={{ color: '#1e293b' }}>
-                                        Data Pribadi
-                                    </h2>
-                                    <p className="mt-1 text-sm" style={{ color: '#64748b' }}>
-                                        Pastikan informasi pribadi Anda selalu benar dan terbaru.
-                                    </p>
-                                </div>
+                                <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                                    Kelola informasi akun dan data pribadi Anda.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
 
-                                <div>
-                                    <label htmlFor="whatsapp" style={labelStyle}>
-                                        Nomor WhatsApp
-                                    </label>
-                                    <input
-                                        id="whatsapp"
-                                        name="whatsapp"
-                                        type="tel"
-                                        defaultValue={patient.whatsapp}
-                                        placeholder="Contoh: 081234567890"
-                                        required
-                                        style={fieldStyle}
-                                    />
-                                    <InputError message={errors.whatsapp} />
-                                </div>
+                    {/* FORM PROFIL */}
+                    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <div className="flex items-center gap-4 border-b border-slate-100 px-5 py-5 sm:px-7">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#1E4770]">
+                                <UserRound size={24} />
+                            </div>
 
-                                <div>
-                                    <label htmlFor="gender" style={labelStyle}>
-                                        Jenis Kelamin
-                                    </label>
-                                    <select
-                                        id="gender"
-                                        name="gender"
-                                        defaultValue={patient.gender}
-                                        required
-                                        style={{
-                                            ...fieldStyle,
-                                            cursor: 'pointer',
-                                        }}
-                                    >
-                                        <option
-                                            value="Laki-laki"
-                                            style={{ color: '#1e293b', backgroundColor: '#ffffff' }}
+                            <div>
+                                <h2 className="font-bold text-[#173653]">
+                                    Informasi Profil
+                                </h2>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Pastikan informasi Anda selalu benar dan terbaru.
+                                </p>
+                            </div>
+                        </div>
+
+                        <Form
+                            action="/profil-pasien"
+                            method="put"
+                            options={{ preserveScroll: true }}
+                            className="space-y-8 p-5 sm:p-7"
+                        >
+                            {({ processing, errors }) => (
+                                <>
+                                    {/* INFORMASI AKUN */}
+                                    <section className="space-y-5">
+                                        <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
+                                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-[#1E4770]">
+                                                <ShieldCheck size={19} />
+                                            </div>
+
+                                            <div>
+                                                <h3 className="text-sm font-bold text-[#173653]">
+                                                    Informasi Akun
+                                                </h3>
+                                                <p className="text-xs text-slate-500">
+                                                    Informasi untuk masuk ke akun Anda.
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="grid gap-5 sm:grid-cols-2">
+                                            <div>
+                                                <label htmlFor="name" className={labelClass}>
+                                                    Nama Lengkap
+                                                </label>
+                                                <input
+                                                    id="name"
+                                                    name="name"
+                                                    type="text"
+                                                    defaultValue={user.name}
+                                                    autoComplete="name"
+                                                    required
+                                                    maxLength={255}
+                                                    className={inputClass}
+                                                />
+                                                <InputError message={errors.name} />
+                                            </div>
+
+                                            <div>
+                                                <label htmlFor="email" className={labelClass}>
+                                                    Email
+                                                </label>
+                                                <input
+                                                    id="email"
+                                                    name="email"
+                                                    type="email"
+                                                    defaultValue={user.email}
+                                                    autoComplete="email"
+                                                    required
+                                                    maxLength={255}
+                                                    className={inputClass}
+                                                />
+                                                <InputError message={errors.email} />
+                                            </div>
+                                        </div>
+                                    </section>
+
+                                    {/* DATA PRIBADI */}
+                                    <section className="space-y-5">
+                                        <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
+                                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-[#1E4770]">
+                                                <ContactRound size={19} />
+                                            </div>
+
+                                            <div>
+                                                <h3 className="text-sm font-bold text-[#173653]">
+                                                    Data Pribadi
+                                                </h3>
+                                                <p className="text-xs text-slate-500">
+                                                    Informasi identitas dan kontak Anda.
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="grid gap-5 sm:grid-cols-2">
+                                            <div>
+                                                <label htmlFor="whatsapp" className={labelClass}>
+                                                    Nomor WhatsApp
+                                                </label>
+                                                <input
+                                                    id="whatsapp"
+                                                    name="whatsapp"
+                                                    type="tel"
+                                                    defaultValue={patient.whatsapp}
+                                                    placeholder="Contoh: 081234567890"
+                                                    autoComplete="tel"
+                                                    required
+                                                    className={inputClass}
+                                                />
+                                                <InputError message={errors.whatsapp} />
+                                            </div>
+
+                                            <div>
+                                                <label htmlFor="gender" className={labelClass}>
+                                                    Jenis Kelamin
+                                                </label>
+                                                <select
+                                                    id="gender"
+                                                    name="gender"
+                                                    defaultValue={patient.gender}
+                                                    required
+                                                    className={`${inputClass} cursor-pointer`}
+                                                >
+                                                    <option value="Laki-laki">
+                                                        Laki-laki
+                                                    </option>
+                                                    <option value="Perempuan">
+                                                        Perempuan
+                                                    </option>
+                                                </select>
+                                                <InputError message={errors.gender} />
+                                            </div>
+
+                                            <div className="sm:col-span-2">
+                                                <label htmlFor="birth_date" className={labelClass}>
+                                                    Tanggal Lahir
+                                                </label>
+                                                <input
+                                                    id="birth_date"
+                                                    name="birth_date"
+                                                    type="date"
+                                                    defaultValue={patient.birth_date}
+                                                    required
+                                                    className={inputClass}
+                                                />
+                                                <InputError message={errors.birth_date} />
+                                            </div>
+
+                                            <div className="sm:col-span-2">
+                                                <label htmlFor="address" className={labelClass}>
+                                                    Alamat Lengkap
+                                                </label>
+                                                <textarea
+                                                    id="address"
+                                                    name="address"
+                                                    defaultValue={patient.address}
+                                                    placeholder="Masukkan alamat lengkap Anda"
+                                                    rows={4}
+                                                    required
+                                                    className={`${inputClass} min-h-28 resize-y`}
+                                                />
+                                                <InputError message={errors.address} />
+                                            </div>
+                                        </div>
+                                    </section>
+
+                                    {/* TOMBOL SIMPAN */}
+                                    <div className="flex flex-col gap-4 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                                        <p className="text-xs leading-relaxed text-slate-500">
+                                            Pastikan informasi sudah benar sebelum menyimpan.
+                                        </p>
+
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#173653] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#234D75] focus:outline-none focus:ring-2 focus:ring-[#173653]/20 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                                         >
-                                            Laki-laki
-                                        </option>
-                                        <option
-                                            value="Perempuan"
-                                            style={{ color: '#1e293b', backgroundColor: '#ffffff' }}
-                                        >
-                                            Perempuan
-                                        </option>
-                                    </select>
-                                    <InputError message={errors.gender} />
-                                </div>
+                                            <Save size={17} />
+                                            {processing
+                                                ? 'Menyimpan...'
+                                                : 'Simpan Perubahan'}
+                                        </button>
+                                    </div>
+                                </>
+                            )}
+                        </Form>
+                    </section>
 
-                                <div>
-                                    <label htmlFor="birth_date" style={labelStyle}>
-                                        Tanggal Lahir
-                                    </label>
-                                    <input
-                                        id="birth_date"
-                                        name="birth_date"
-                                        type="date"
-                                        defaultValue={patient.birth_date}
-                                        required
-                                        style={fieldStyle}
-                                    />
-                                    <InputError message={errors.birth_date} />
-                                </div>
+                    {/* KEAMANAN INFORMASI */}
+                    <section className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#1E4770]">
+                            <ShieldCheck size={19} />
+                        </div>
 
-                                <div>
-                                    <label htmlFor="address" style={labelStyle}>
-                                        Alamat Lengkap
-                                    </label>
-                                    <textarea
-                                        id="address"
-                                        name="address"
-                                        defaultValue={patient.address}
-                                        placeholder="Masukkan alamat lengkap"
-                                        rows={4}
-                                        required
-                                        style={{
-                                            ...fieldStyle,
-                                            minHeight: '110px',
-                                            resize: 'vertical',
-                                        }}
-                                    />
-                                    <InputError message={errors.address} />
-                                </div>
+                        <div>
+                            <p className="text-sm font-semibold text-[#173653]">
+                                Keamanan Informasi
+                            </p>
+                            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                                Informasi profil digunakan untuk kebutuhan administrasi
+                                dan pelayanan Terapi Ori. Pastikan informasi kontak
+                                Anda selalu aktif.
+                            </p>
+                        </div>
+                    </section>
 
-                                {/* Tombol Simpan */}
-                                <div
-                                    className="flex justify-end border-t pt-5"
-                                    style={{ borderColor: '#e2e8f0' }}
-                                >
-                                    <button
-                                        type="submit"
-                                        disabled={processing}
-                                        style={{
-                                            padding: '11px 22px',
-                                            color: '#ffffff',
-                                            backgroundColor: processing ? '#64748b' : '#1d4ed8',
-                                            borderRadius: '8px',
-                                            fontSize: '14px',
-                                            fontWeight: 600,
-                                            cursor: processing ? 'not-allowed' : 'pointer',
-                                            border: 'none',
-                                        }}
-                                    >
-                                        {processing
-                                            ? 'Menyimpan...'
-                                            : 'Simpan Perubahan'}
-                                    </button>
-                                </div>
-                            </>
-                        )}
-                    </Form>
-                </div>
+                    <footer className="border-t border-slate-200 py-5 text-center text-xs text-slate-400">
+                        © {new Date().getFullYear()} Terapi Ori. Sistem Informasi Klinik.
+                    </footer>
+                </main>
             </div>
         </>
     );

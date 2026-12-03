@@ -64,4 +64,20 @@ class PatientDashboardController extends Controller
             'appointments' => $patient->appointments,
         ]);
     }
+        /**
+     * Pusat bantuan untuk pasien.
+     */
+    public function help(Request $request)
+    {
+        $user = $request->user();
+
+        // Admin tidak diperbolehkan masuk ke halaman bantuan pasien.
+        if ($user->isAdmin()) {
+            return redirect('/dashboard');
+        }
+
+        return Inertia::render('pasien/bantuan', [
+            'patientName' => $user->patient()->value('name'),
+        ]);
+    }
 }

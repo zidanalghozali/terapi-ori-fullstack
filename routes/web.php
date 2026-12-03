@@ -21,25 +21,35 @@ Route::inertia('/tentang-kami', 'tentangkami')
 Route::inertia('/jadwal', 'jadwal')
     ->name('jadwal');
 
+// Mengecek jadwal yang masih tersedia
+Route::get('/jadwal/tersedia', [PatientController::class, 'availableTimes'])
+    ->name('jadwal.tersedia');
+
+// Notifikasi pembayaran dari Midtrans
+Route::post(
+    '/midtrans/notification',
+    [PaymentController::class, 'notification']
+)->name('midtrans.notification');
+
 // Halaman pendaftaran pasien
 Route::get('/pendaftaran', function () {
-    if (auth()->check() && auth()->user()->role === 'admin') {
+    if (!auth()->check()) {
+        return redirect()->route('register');
+    }
+
+    if (auth()->user()->role === 'admin') {
         return redirect()->route('dashboard');
     }
 
     return Inertia::render('pendaftaran');
 })->name('pendaftaran');
 
-// Mengecek jadwal yang masih tersedia
-Route::get('/jadwal/tersedia', [PatientController::class, 'availableTimes'])
-    ->name('jadwal.tersedia');
-
-// Proses menyimpan pendaftaran pasien
-Route::post('/pendaftaran', [PatientController::class, 'store'])
-    ->name('pendaftaran.store');
-
 // Halaman khusus pengguna yang sudah login
 Route::middleware(['auth'])->group(function () {
+
+    // Proses menyimpan pendaftaran pasien
+    Route::post('/pendaftaran', [PatientController::class, 'store'])
+        ->name('pendaftaran.store');
 
     // Dashboard pasien
     Route::get(

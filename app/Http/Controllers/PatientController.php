@@ -89,20 +89,19 @@ class PatientController extends Controller
         ]);
     }
 
-    // Menyimpan pendaftaran pasien baru atau pasien yang sudah memiliki akun.
+    // Menyimpan pendaftaran kunjungan pasien yang sudah memiliki akun.
     public function store(Request $request)
     {
-        // Admin tidak diperbolehkan menggunakan formulir pendaftaran publik.
-        if ($request->user()?->role === 'admin') {
-            abort(403, 'Admin tidak diperbolehkan menggunakan formulir pendaftaran publik.');
+        // Pastikan pengguna sudah login.
+        abort_unless($request->user(), 401);
+
+        // Admin tidak diperbolehkan menggunakan formulir pendaftaran pasien.
+        if ($request->user()->role === 'admin') {
+            abort(403, 'Admin tidak diperbolehkan menggunakan formulir pendaftaran pasien.');
         }
 
+        // Pasien cukup mengisi keluhan dan jadwal kunjungan.
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'whatsapp' => 'required|string|max:20',
-            'gender' => 'required|in:Laki-laki,Perempuan',
-            'birth_date' => 'required|date|before_or_equal:today',
-            'address' => 'required|string',
             'complaint' => 'nullable|string',
             'appointment_date' => 'required|date|after_or_equal:today',
             'appointment_time' => 'required|date_format:H:i',
@@ -139,6 +138,20 @@ class PatientController extends Controller
 
         try {
             DB::transaction(function () use ($validated, $request) {
+                // Ambil profil pasien yang terhubung dengan akun login.
+                $patient = $request->user()
+                    ->patient()
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$patient) {
+                    throw ValidationException::withMessages([
+                        'appointment_date' =>
+                            'Profil pasien belum tersedia. Silakan hubungi admin.',
+                    ]);
+                }
+
+                // Periksa apakah jadwal sudah dipesan.
                 $alreadyBooked = Appointment::where(
                     'appointment_date',
                     $validated['appointment_date']
@@ -157,46 +170,21 @@ class PatientController extends Controller
                     ]);
                 }
 
+                // Buat nomor antrean baru.
                 $queueNumber = $this->generateQueueNumber(
                     $validated['appointment_date']
                 );
 
-                // Jika pasien sudah login, gunakan profil pasien miliknya.
-                if ($request->user()) {
-                    $patient = $request->user()
-                        ->patient()
-                        ->lockForUpdate()
-                        ->first();
+                // Perbarui informasi kunjungan pada profil pasien.
+                $patient->update([
+                    'complaint' => $validated['complaint'] ?? null,
+                    'appointment_date' => $validated['appointment_date'],
+                    'appointment_time' => $validated['appointment_time'],
+                    'queue_number' => $queueNumber,
+                    'status' => 'Menunggu',
+                ]);
 
-                    if (!$patient) {
-                        throw ValidationException::withMessages([
-                            'name' =>
-                                'Profil pasien belum tersedia. Silakan hubungi admin.',
-                        ]);
-                    }
-
-                    $patient->update([
-                        'complaint' => $validated['complaint'] ?? null,
-                        'appointment_date' => $validated['appointment_date'],
-                        'appointment_time' => $validated['appointment_time'],
-                        'queue_number' => $queueNumber,
-                        'status' => 'Menunggu',
-                    ]);
-                } else {
-                    $patient = Patient::create([
-                        'name' => $validated['name'],
-                        'whatsapp' => $validated['whatsapp'],
-                        'gender' => $validated['gender'],
-                        'birth_date' => $validated['birth_date'],
-                        'address' => $validated['address'],
-                        'complaint' => $validated['complaint'] ?? null,
-                        'appointment_date' => $validated['appointment_date'],
-                        'appointment_time' => $validated['appointment_time'],
-                        'queue_number' => $queueNumber,
-                        'status' => 'Menunggu',
-                    ]);
-                }
-
+                // Simpan jadwal kunjungan.
                 Appointment::create([
                     'patient_id' => $patient->id,
                     'appointment_date' => $validated['appointment_date'],
@@ -205,6 +193,7 @@ class PatientController extends Controller
                     'status' => 'Menunggu',
                 ]);
 
+                // Sinkronkan nomor antrean pada profil pasien.
                 $this->syncPatientQueueNumber($patient->id);
             });
         } finally {
@@ -216,11 +205,11 @@ class PatientController extends Controller
 
         return redirect('/pendaftaran')->with(
             'success',
-            'Pendaftaran berhasil! Data pasien dan jadwal pertemuan sudah tersimpan.'
+            'Pendaftaran berhasil! Jadwal kunjungan dan nomor antrean sudah tersimpan.'
         );
     }
 
-    // Menambahkan pertemuan baru untuk pasien lama.
+    // Menambahkan pertemuan baru untuk pasien lama melalui admin.
     public function addAppointment(Request $request, Patient $patient)
     {
         $validated = $request->validate([
@@ -490,7 +479,6 @@ class PatientController extends Controller
     }
 
     // Mengubah status setiap jadwal pertemuan.
-        
     public function updateAppointmentStatus(
         Request $request,
         Appointment $appointment
@@ -569,7 +557,6 @@ class PatientController extends Controller
             'Status pertemuan berhasil diperbarui.'
         );
     }
-
 
     // Mengambil daftar jam yang masih tersedia.
     public function availableTimes(Request $request)

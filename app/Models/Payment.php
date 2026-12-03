@@ -14,6 +14,12 @@ class Payment extends Model
         'method',
         'status',
         'paid_at',
+        'midtrans_order_id',
+        'midtrans_transaction_id',
+        'midtrans_transaction_status',
+        'qr_code_url',
+        'qr_string',
+        'expires_at',
     ];
 
     protected function casts(): array
@@ -21,6 +27,7 @@ class Payment extends Model
         return [
             'amount' => 'integer',
             'paid_at' => 'datetime',
+            'expires_at' => 'datetime',
         ];
     }
 

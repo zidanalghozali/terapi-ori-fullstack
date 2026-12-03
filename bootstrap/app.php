@@ -18,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // Pengecualian CSRF khusus notifikasi Midtrans
+        $middleware->validateCsrfTokens(
+            except: ['midtrans/notification']
+        );
+
         // Mendaftarkan middleware admin
         $middleware->alias([
             'admin' => AdminMiddleware::class,
