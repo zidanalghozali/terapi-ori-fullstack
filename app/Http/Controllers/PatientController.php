@@ -92,15 +92,12 @@ class PatientController extends Controller
     // Menyimpan pendaftaran kunjungan pasien yang sudah memiliki akun.
     public function store(Request $request)
     {
-        // Pastikan pengguna sudah login.
         abort_unless($request->user(), 401);
 
-        // Admin tidak diperbolehkan menggunakan formulir pendaftaran pasien.
         if ($request->user()->role === 'admin') {
             abort(403, 'Admin tidak diperbolehkan menggunakan formulir pendaftaran pasien.');
         }
 
-        // Pasien cukup mengisi keluhan dan jadwal kunjungan.
         $validated = $request->validate([
             'complaint' => 'nullable|string',
             'appointment_date' => 'required|date|after_or_equal:today',
@@ -138,7 +135,6 @@ class PatientController extends Controller
 
         try {
             DB::transaction(function () use ($validated, $request) {
-                // Ambil profil pasien yang terhubung dengan akun login.
                 $patient = $request->user()
                     ->patient()
                     ->lockForUpdate()
@@ -151,7 +147,6 @@ class PatientController extends Controller
                     ]);
                 }
 
-                // Periksa apakah jadwal sudah dipesan.
                 $alreadyBooked = Appointment::where(
                     'appointment_date',
                     $validated['appointment_date']
@@ -170,12 +165,10 @@ class PatientController extends Controller
                     ]);
                 }
 
-                // Buat nomor antrean baru.
                 $queueNumber = $this->generateQueueNumber(
                     $validated['appointment_date']
                 );
 
-                // Perbarui informasi kunjungan pada profil pasien.
                 $patient->update([
                     'complaint' => $validated['complaint'] ?? null,
                     'appointment_date' => $validated['appointment_date'],
@@ -184,7 +177,6 @@ class PatientController extends Controller
                     'status' => 'Menunggu',
                 ]);
 
-                // Simpan jadwal kunjungan.
                 Appointment::create([
                     'patient_id' => $patient->id,
                     'appointment_date' => $validated['appointment_date'],
@@ -193,7 +185,6 @@ class PatientController extends Controller
                     'status' => 'Menunggu',
                 ]);
 
-                // Sinkronkan nomor antrean pada profil pasien.
                 $this->syncPatientQueueNumber($patient->id);
             });
         } finally {
@@ -504,12 +495,10 @@ class PatientController extends Controller
             $currentStatus = $lockedAppointment->status;
             $newStatus = $validated['status'];
 
-            // Status yang sama tidak dianggap sebagai perubahan.
             if ($currentStatus === $newStatus) {
                 return;
             }
 
-            // Pertemuan yang sudah dibayar wajib tetap berstatus Selesai.
             if (
                 $lockedAppointment->payment()->exists()
                 && $newStatus !== 'Selesai'
@@ -520,7 +509,6 @@ class PatientController extends Controller
                 ]);
             }
 
-            // Aturan perpindahan status pertemuan.
             $allowedTransitions = [
                 'Menunggu' => [
                     'Sedang Dilayani',
@@ -551,6 +539,16 @@ class PatientController extends Controller
                 'status' => $newStatus,
             ]);
         });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Status pertemuan berhasil diperbarui.',
+                'appointment' => [
+                    'id' => $appointment->id,
+                    'status' => $appointment->fresh()->status,
+                ],
+            ]);
+        }
 
         return redirect()->back()->with(
             'success',
