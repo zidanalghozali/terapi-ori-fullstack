@@ -3,6 +3,7 @@
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\PatientMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,9 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
             except: ['midtrans/notification']
         );
 
-        // Mendaftarkan middleware admin
+        // Mendaftarkan middleware berdasarkan role
         $middleware->alias([
             'admin' => AdminMiddleware::class,
+            'patient' => PatientMiddleware::class,
         ]);
 
         $middleware->web(append: [
