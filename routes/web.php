@@ -44,12 +44,18 @@ Route::get('/pendaftaran', function () {
     return Inertia::render('pendaftaran');
 })->name('pendaftaran');
 
-// Halaman khusus pengguna yang sudah login
-Route::middleware(['auth'])->group(function () {
+// Halaman khusus pasien yang sudah login
+Route::middleware(['auth', 'patient'])->group(function () {
 
     // Proses menyimpan pendaftaran pasien
     Route::post('/pendaftaran', [PatientController::class, 'store'])
         ->name('pendaftaran.store');
+
+    // Membuat atau mengulang pembayaran Midtrans oleh pasien
+    Route::post(
+        '/patient/appointments/{appointment}/payment',
+        [PaymentController::class, 'storeForPatient']
+    )->name('patient.appointments.payment.store');
 
     // Dashboard pasien
     Route::get(
@@ -79,12 +85,21 @@ Route::middleware(['auth'])->group(function () {
         '/profil-pasien',
         [PatientProfileController::class, 'update']
     )->name('patient.profile.update');
+});
 
+// Halaman khusus pengguna yang sudah login (Admin atau Pasien pemilik)
+Route::middleware(['auth'])->group(function () {
     // Kuitansi pembayaran
     Route::get(
         '/payments/{payment}/receipt',
         [PaymentController::class, 'receipt']
     )->name('payments.receipt');
+
+    // Memeriksa status pembayaran Midtrans
+    Route::post(
+        '/payments/{payment}/check-status',
+        [PaymentController::class, 'checkStatus']
+    )->name('payments.checkStatus');
 });
 
 // Halaman khusus Admin

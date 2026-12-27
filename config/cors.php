@@ -12,12 +12,16 @@ return [
         'OPTIONS',
     ],
 
-    'allowed_origins' => [
+    'allowed_origins' => array_values(array_filter([
         'http://localhost:5173',
+        'https://terapi-ori.vercel.app',
         'https://terapi-ori-frontend-oxr6m8q5m-zidanalghozali.vercel.app',
-    ],
+        env('FRONTEND_URL'),
+    ])),
 
-    'allowed_origins_patterns' => [],
+    'allowed_origins_patterns' => [
+        '#^https://terapi-ori.*\.vercel\.app$#',
+    ],
 
     'allowed_headers' => [
         'Accept',

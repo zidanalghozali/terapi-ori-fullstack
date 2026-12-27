@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import {
     CalendarDays,
     ClipboardList,
+    FileText,
     History,
     LayoutDashboard,
     Users,
@@ -41,6 +42,11 @@ const mainNavItems: NavItem[] = [
         title: 'Data Pasien',
         href: '/pasien',
         icon: Users,
+    },
+    {
+        title: 'Laporan Pendaftaran',
+        href: '/laporan',
+        icon: FileText,
     },
     {
         title: 'Laporan Keuangan',

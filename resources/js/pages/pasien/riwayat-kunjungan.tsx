@@ -1,4 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
+import {
+    MidtransPaymentBox,
+    PatientPaymentAction,
+} from '@/components/midtrans-payment-box';
 import { useMemo, useState } from 'react';
 import {
     CalendarDays,
@@ -23,6 +27,11 @@ interface Payment {
     method: string;
     status: string;
     paid_at: string | null;
+    qr_code_url?: string | null;
+    payment_url?: string | null;
+    va_bank?: string | null;
+    va_number?: string | null;
+    midtrans_order_id?: string | null;
 }
 
 interface Appointment {
@@ -91,10 +100,7 @@ function statusStyle(status: string) {
     }
 }
 
-export default function PatientVisitHistory({
-    patient,
-    appointments,
-}: Props) {
+export default function PatientVisitHistory({ patient, appointments }: Props) {
     const [selectedStatus, setSelectedStatus] = useState('Semua');
     const [search, setSearch] = useState('');
 
@@ -113,8 +119,7 @@ export default function PatientVisitHistory({
 
     const waitingCount = appointments.filter(
         (item) =>
-            item.status === 'Menunggu' ||
-            item.status === 'Sedang Dilayani',
+            item.status === 'Menunggu' || item.status === 'Sedang Dilayani',
     ).length;
 
     const filteredAppointments = useMemo(() => {
@@ -127,9 +132,13 @@ export default function PatientVisitHistory({
 
             const matchesSearch =
                 !keyword ||
-                (appointment.queue_number ?? '').toLowerCase().includes(keyword) ||
+                (appointment.queue_number ?? '')
+                    .toLowerCase()
+                    .includes(keyword) ||
                 appointment.status.toLowerCase().includes(keyword) ||
-                formatDate(appointment.appointment_date).toLowerCase().includes(keyword);
+                formatDate(appointment.appointment_date)
+                    .toLowerCase()
+                    .includes(keyword);
 
             return matchesStatus && matchesSearch;
         });
@@ -147,7 +156,6 @@ export default function PatientVisitHistory({
 
             <div className="min-h-screen bg-[#F5F7FB] text-slate-800">
                 <main className="mx-auto max-w-[1600px] space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-
                     {/* HEADER */}
                     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
                         <Link
@@ -170,7 +178,8 @@ export default function PatientVisitHistory({
                                 </h1>
 
                                 <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                                    Halo, {patient.name}. Berikut seluruh catatan kunjungan terapi Anda.
+                                    Halo, {patient.name}. Berikut seluruh
+                                    catatan kunjungan terapi Anda.
                                 </p>
                             </div>
 
@@ -224,7 +233,9 @@ export default function PatientVisitHistory({
                                         className={`${cardClass} transition duration-200 hover:-translate-y-0.5 hover:shadow-md`}
                                     >
                                         <div className="flex items-center gap-3">
-                                            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${item.color}`}>
+                                            <div
+                                                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${item.color}`}
+                                            >
                                                 <Icon size={22} />
                                             </div>
 
@@ -233,7 +244,9 @@ export default function PatientVisitHistory({
                                                     {item.title}
                                                 </p>
                                                 <p className="mt-1 text-2xl font-bold tracking-tight text-[#173653]">
-                                                    {item.value.toLocaleString('id-ID')}
+                                                    {item.value.toLocaleString(
+                                                        'id-ID',
+                                                    )}
                                                 </p>
                                             </div>
                                         </div>
@@ -251,22 +264,25 @@ export default function PatientVisitHistory({
                             </h2>
 
                             <p className="mt-1 text-sm text-slate-500">
-                                Cari dan lihat detail jadwal serta pembayaran kunjungan.
+                                Cari dan lihat detail jadwal serta pembayaran
+                                kunjungan.
                             </p>
 
                             {/* PENCARIAN */}
                             <div className="relative mt-5">
                                 <Search
                                     size={19}
-                                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                                    className="absolute top-1/2 left-4 -translate-y-1/2 text-slate-400"
                                 />
 
                                 <input
                                     type="search"
                                     value={search}
-                                    onChange={(event) => setSearch(event.target.value)}
+                                    onChange={(event) =>
+                                        setSearch(event.target.value)
+                                    }
                                     placeholder="Cari nomor antrean, tanggal, atau status..."
-                                    className="h-12 w-full rounded-xl border border-slate-200 bg-[#F8FAFD] pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#7895B2] focus:bg-white focus:ring-2 focus:ring-blue-100"
+                                    className="h-12 w-full rounded-xl border border-slate-200 bg-[#F8FAFD] pr-4 pl-11 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-[#7895B2] focus:bg-white focus:ring-2 focus:ring-blue-100"
                                 />
                             </div>
 
@@ -276,7 +292,9 @@ export default function PatientVisitHistory({
                                     <button
                                         key={status}
                                         type="button"
-                                        onClick={() => setSelectedStatus(status)}
+                                        onClick={() =>
+                                            setSelectedStatus(status)
+                                        }
                                         className={`shrink-0 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                                             selectedStatus === status
                                                 ? 'bg-[#173653] text-white shadow-sm'
@@ -304,20 +322,31 @@ export default function PatientVisitHistory({
 
                                                 <div>
                                                     <h3 className="font-bold text-[#173653]">
-                                                        {formatDate(appointment.appointment_date)}
+                                                        {formatDate(
+                                                            appointment.appointment_date,
+                                                        )}
                                                     </h3>
 
                                                     <p className="mt-1 text-sm text-slate-500">
-                                                        Pukul {appointment.appointment_time.slice(0, 5)} WIB
+                                                        Pukul{' '}
+                                                        {appointment.appointment_time.slice(
+                                                            0,
+                                                            5,
+                                                        )}{' '}
+                                                        WIB
                                                     </p>
 
                                                     <p className="mt-2 text-sm font-semibold text-[#1E4770]">
-                                                        Nomor Antrean: {appointment.queue_number ?? '—'}
+                                                        Nomor Antrean:{' '}
+                                                        {appointment.queue_number ??
+                                                            '—'}
                                                     </p>
                                                 </div>
                                             </div>
 
-                                            <span className={`inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${statusStyle(appointment.status)}`}>
+                                            <span
+                                                className={`inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${statusStyle(appointment.status)}`}
+                                            >
                                                 {appointment.status}
                                             </span>
                                         </div>
@@ -336,7 +365,11 @@ export default function PatientVisitHistory({
                                                             Jumlah
                                                         </span>
                                                         <span className="font-bold text-[#173653]">
-                                                            {formatCurrency(appointment.payment.amount)}
+                                                            {formatCurrency(
+                                                                appointment
+                                                                    .payment
+                                                                    .amount,
+                                                            )}
                                                         </span>
                                                     </div>
 
@@ -345,7 +378,11 @@ export default function PatientVisitHistory({
                                                             Metode
                                                         </span>
                                                         <span className="font-medium text-slate-700">
-                                                            {appointment.payment.method}
+                                                            {
+                                                                appointment
+                                                                    .payment
+                                                                    .method
+                                                            }
                                                         </span>
                                                     </div>
 
@@ -353,19 +390,61 @@ export default function PatientVisitHistory({
                                                         <span className="text-slate-500">
                                                             Status Pembayaran
                                                         </span>
-                                                        <span className="font-semibold text-emerald-700">
-                                                            {appointment.payment.status}
+                                                        <span
+                                                            className={`font-semibold ${
+                                                                appointment
+                                                                    .payment
+                                                                    .status ===
+                                                                'Lunas'
+                                                                    ? 'text-emerald-700'
+                                                                    : appointment
+                                                                            .payment
+                                                                            .status ===
+                                                                        'Belum Dibayar'
+                                                                      ? 'text-amber-700'
+                                                                      : 'text-red-700'
+                                                            }`}
+                                                        >
+                                                            {
+                                                                appointment
+                                                                    .payment
+                                                                    .status
+                                                            }
                                                         </span>
                                                     </div>
 
-                                                    {appointment.payment.receipt_number && (
+                                                    <MidtransPaymentBox
+                                                        payment={
+                                                            appointment.payment
+                                                        }
+                                                    />
+
+                                                    <PatientPaymentAction
+                                                        appointmentId={
+                                                            appointment.id
+                                                        }
+                                                        appointmentStatus={
+                                                            appointment.status
+                                                        }
+                                                        payment={
+                                                            appointment.payment
+                                                        }
+                                                    />
+
+                                                    {appointment.payment
+                                                        .receipt_number && (
                                                         <div className="border-t border-slate-200 pt-4">
                                                             <div className="mb-3 flex flex-wrap justify-between gap-2">
                                                                 <span className="text-slate-500">
-                                                                    Nomor Kuitansi
+                                                                    Nomor
+                                                                    Kuitansi
                                                                 </span>
                                                                 <span className="font-semibold text-[#173653]">
-                                                                    {appointment.payment.receipt_number}
+                                                                    {
+                                                                        appointment
+                                                                            .payment
+                                                                            .receipt_number
+                                                                    }
                                                                 </span>
                                                             </div>
 
@@ -373,20 +452,40 @@ export default function PatientVisitHistory({
                                                                 href={`/payments/${appointment.payment.id}/receipt`}
                                                                 className="inline-flex items-center gap-2 rounded-xl bg-[#173653] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#234D75]"
                                                             >
-                                                                <ReceiptText size={16} />
+                                                                <ReceiptText
+                                                                    size={16}
+                                                                />
                                                                 Lihat Kuitansi
                                                             </Link>
                                                         </div>
                                                     )}
                                                 </div>
                                             ) : (
-                                                <p className="mt-3 text-sm leading-relaxed text-slate-500">
-                                                    {appointment.status === 'Selesai'
-                                                        ? 'Pembayaran untuk kunjungan ini belum dicatat.'
-                                                        : ['Tidak Hadir', 'Dibatalkan'].includes(appointment.status)
-                                                            ? 'Tidak ada tagihan untuk kunjungan ini.'
-                                                            : 'Pembayaran dilakukan setelah kunjungan selesai.'}
-                                                </p>
+                                                <>
+                                                    <p className="mt-3 text-sm leading-relaxed text-slate-500">
+                                                        {appointment.status ===
+                                                        'Selesai'
+                                                            ? 'Pembayaran untuk kunjungan ini belum dicatat.'
+                                                            : [
+                                                                    'Tidak Hadir',
+                                                                    'Dibatalkan',
+                                                                ].includes(
+                                                                    appointment.status,
+                                                                )
+                                                              ? 'Tidak ada tagihan untuk kunjungan ini.'
+                                                              : 'Pembayaran dilakukan setelah kunjungan selesai.'}
+                                                    </p>
+
+                                                    <PatientPaymentAction
+                                                        appointmentId={
+                                                            appointment.id
+                                                        }
+                                                        appointmentStatus={
+                                                            appointment.status
+                                                        }
+                                                        payment={null}
+                                                    />
+                                                </>
                                             )}
                                         </div>
                                     </article>
@@ -424,13 +523,17 @@ export default function PatientVisitHistory({
 
                         <div className="border-t border-slate-100 bg-[#F8FAFD] px-5 py-4">
                             <p className="text-xs text-slate-500">
-                                Menampilkan {filteredAppointments.length} dari {appointments.length} kunjungan.
+                                Menampilkan {
+                                    filteredAppointments.length
+                                } dari{' '}
+                                {appointments.length} kunjungan.
                             </p>
                         </div>
                     </section>
 
                     <footer className="border-t border-slate-200 py-5 text-center text-xs text-slate-400">
-                        © {new Date().getFullYear()} Terapi Ori. Sistem Informasi Klinik.
+                        © {new Date().getFullYear()} Terapi Ori. Sistem
+                        Informasi Klinik.
                     </footer>
                 </main>
             </div>

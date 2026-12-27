@@ -93,54 +93,85 @@ export default function Receipt({ payment, isAdmin }: Props) {
                                 Bukti Pembayaran Layanan Terapi
                             </p>
 
-                            <h2 className="mt-5 text-xl font-bold uppercase tracking-widest">
+                            <h2 className="mt-5 text-xl font-bold tracking-widest uppercase">
                                 KUITANSI
                             </h2>
                         </div>
 
                         <div className="mt-6 space-y-4 text-sm">
                             <div className="flex justify-between gap-4">
-                                <span className="text-gray-500">Nomor Kuitansi</span>
-                                <span className="font-bold">{payment.receipt_number}</span>
-                            </div>
-
-                            <div className="flex justify-between gap-4">
-                                <span className="text-gray-500">Tanggal Pembayaran</span>
-                                <span className="font-medium">{formatDate(payment.paid_at)}</span>
-                            </div>
-
-                            <div className="flex justify-between gap-4">
-                                <span className="text-gray-500">Nama Pasien</span>
-                                <span className="font-semibold">{payment.appointment.patient.name}</span>
-                            </div>
-
-                            <div className="flex justify-between gap-4">
-                                <span className="text-gray-500">Nomor Antrean</span>
-                                <span className="font-medium">{payment.appointment.queue_number ?? '-'}</span>
-                            </div>
-
-                            <div className="flex justify-between gap-4">
-                                <span className="text-gray-500">Tanggal Pertemuan</span>
-                                <span className="font-medium">
-                                    {formatDate(payment.appointment.appointment_date)}
+                                <span className="text-gray-500">
+                                    Nomor Kuitansi
+                                </span>
+                                <span className="font-bold">
+                                    {payment.receipt_number}
                                 </span>
                             </div>
 
                             <div className="flex justify-between gap-4">
-                                <span className="text-gray-500">Jam Pertemuan</span>
+                                <span className="text-gray-500">
+                                    Tanggal Pembayaran
+                                </span>
                                 <span className="font-medium">
-                                    {payment.appointment.appointment_time?.slice(0, 5) ?? '-'}
+                                    {formatDate(payment.paid_at)}
                                 </span>
                             </div>
 
                             <div className="flex justify-between gap-4">
-                                <span className="text-gray-500">Metode Pembayaran</span>
-                                <span className="font-medium">{payment.method}</span>
+                                <span className="text-gray-500">
+                                    Nama Pasien
+                                </span>
+                                <span className="font-semibold">
+                                    {payment.appointment.patient.name}
+                                </span>
+                            </div>
+
+                            <div className="flex justify-between gap-4">
+                                <span className="text-gray-500">
+                                    Nomor Antrean
+                                </span>
+                                <span className="font-medium">
+                                    {payment.appointment.queue_number ?? '-'}
+                                </span>
+                            </div>
+
+                            <div className="flex justify-between gap-4">
+                                <span className="text-gray-500">
+                                    Tanggal Pertemuan
+                                </span>
+                                <span className="font-medium">
+                                    {formatDate(
+                                        payment.appointment.appointment_date,
+                                    )}
+                                </span>
+                            </div>
+
+                            <div className="flex justify-between gap-4">
+                                <span className="text-gray-500">
+                                    Jam Pertemuan
+                                </span>
+                                <span className="font-medium">
+                                    {payment.appointment.appointment_time?.slice(
+                                        0,
+                                        5,
+                                    ) ?? '-'}
+                                </span>
+                            </div>
+
+                            <div className="flex justify-between gap-4">
+                                <span className="text-gray-500">
+                                    Metode Pembayaran
+                                </span>
+                                <span className="font-medium">
+                                    {payment.method}
+                                </span>
                             </div>
                         </div>
 
                         <div className="mt-8 rounded-lg border border-gray-300 p-5">
-                            <p className="text-sm text-gray-500">Total Pembayaran</p>
+                            <p className="text-sm text-gray-500">
+                                Total Pembayaran
+                            </p>
 
                             <p className="mt-2 text-3xl font-bold">
                                 {formatCurrency(payment.amount)}

@@ -18,17 +18,9 @@ export function NavMain({ items }: { items: NavItem[] }) {
             window.location.origin,
         ).pathname;
 
-        if (path === '/laporan') {
-            return (
-                currentUrl === '/laporan' ||
-                currentUrl === '/laporan-keuangan'
-            );
-        }
-
         if (path === '/pasien') {
             return (
-                currentUrl === '/pasien' ||
-                currentUrl.startsWith('/patients/')
+                currentUrl === '/pasien' || currentUrl.startsWith('/patients/')
             );
         }
 

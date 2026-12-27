@@ -3,7 +3,6 @@
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
-use App\Http\Middleware\PatientMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,15 +19,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
-        // Pengecualian CSRF khusus notifikasi Midtrans
         $middleware->validateCsrfTokens(
             except: ['midtrans/notification']
         );
 
-        // Mendaftarkan middleware berdasarkan role
         $middleware->alias([
             'admin' => AdminMiddleware::class,
-            'patient' => PatientMiddleware::class,
+            'patient' => \App\Http\Middleware\PatientMiddleware::class,
         ]);
 
         $middleware->web(append: [

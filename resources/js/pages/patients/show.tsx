@@ -1,5 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { MidtransPaymentBox } from '@/components/midtrans-payment-box';
 
 interface Payment {
     id: number;
@@ -8,6 +9,13 @@ interface Payment {
     method: string;
     status: string;
     paid_at: string | null;
+    qr_code_url?: string | null;
+    qr_string?: string | null;
+    payment_url?: string | null;
+    va_bank?: string | null;
+    va_number?: string | null;
+    midtrans_order_id?: string | null;
+    expires_at?: string | null;
 }
 
 interface Appointment {
@@ -27,8 +35,8 @@ interface Patient {
     birth_date: string;
     address: string;
     complaint: string | null;
-    appointment_date: string;
-    appointment_time: string;
+    appointment_date: string | null;
+    appointment_time: string | null;
     queue_number: string | null;
     status: string;
     appointments: Appointment[];
@@ -83,7 +91,13 @@ function statusColor(status: string) {
 }
 
 // Form untuk menambahkan pertemuan baru
-function AddAppointmentForm({ patientId }: { patientId: number }) {
+function AddAppointmentForm({
+    patientId,
+    patientName,
+}: {
+    patientId: number;
+    patientName: string;
+}) {
     const { data, setData, post, processing, errors } = useForm({
         appointment_date: '',
         appointment_time: '',
@@ -171,7 +185,7 @@ function AddAppointmentForm({ patientId }: { patientId: number }) {
                 <p className="mt-2 text-sm leading-6 text-slate-500">
                     Tambahkan jadwal kunjungan baru untuk pasien{' '}
                     <span className="font-semibold text-slate-700">
-                        {patientId}
+                        {patientName}
                     </span>
                     . Data identitas pasien tidak perlu diisi kembali.
                 </p>
@@ -191,7 +205,7 @@ function AddAppointmentForm({ patientId }: { patientId: number }) {
                             onChange={(event) =>
                                 setData('appointment_date', event.target.value)
                             }
-                            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
                             required
                         />
 
@@ -217,7 +231,7 @@ function AddAppointmentForm({ patientId }: { patientId: number }) {
                                 loadingTimes ||
                                 availableTimes.length === 0
                             }
-                            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100"
                             required
                         >
                             <option value="">
@@ -318,15 +332,12 @@ function RescheduleForm({
                     throw new Error('Gagal mengambil jadwal.');
                 }
 
-                const result: AvailableTimesResponse =
-                    await response.json();
+                const result: AvailableTimesResponse = await response.json();
 
                 const times = [...result.availableTimes];
 
-                const originalDate =
-                    appointment.appointment_date.slice(0, 10);
-                const originalTime =
-                    appointment.appointment_time.slice(0, 5);
+                const originalDate = appointment.appointment_date.slice(0, 10);
+                const originalTime = appointment.appointment_time.slice(0, 5);
 
                 // Pertahankan jam lama jika tanggal tidak berubah.
                 if (
@@ -347,10 +358,7 @@ function RescheduleForm({
                     setData('appointment_time', '');
                 }
             } catch (error) {
-                if (
-                    error instanceof Error &&
-                    error.name !== 'AbortError'
-                ) {
+                if (error instanceof Error && error.name !== 'AbortError') {
                     setScheduleMessage(
                         'Gagal mengambil jadwal. Silakan coba kembali.',
                     );
@@ -367,9 +375,7 @@ function RescheduleForm({
         return () => controller.abort();
     }, [data.appointment_date]);
 
-    function submitReschedule(
-        event: React.FormEvent<HTMLFormElement>,
-    ) {
+    function submitReschedule(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         patch(`/appointments/${appointment.id}/reschedule`, {
@@ -380,9 +386,7 @@ function RescheduleForm({
 
     return (
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-5">
-            <h5 className="font-bold text-slate-800">
-                Ubah Jadwal Pertemuan
-            </h5>
+            <h5 className="font-bold text-slate-800">Ubah Jadwal Pertemuan</h5>
 
             <p className="mt-1 text-sm text-slate-600">
                 Pilih tanggal dan jam pertemuan yang baru.
@@ -400,13 +404,10 @@ function RescheduleForm({
                             value={data.appointment_date}
                             min={new Date().toLocaleDateString('en-CA')}
                             onChange={(event) =>
-                                setData(
-                                    'appointment_date',
-                                    event.target.value,
-                                )
+                                setData('appointment_date', event.target.value)
                             }
                             required
-                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
                         />
 
                         {errors.appointment_date && (
@@ -424,17 +425,13 @@ function RescheduleForm({
                         <select
                             value={data.appointment_time}
                             onChange={(event) =>
-                                setData(
-                                    'appointment_time',
-                                    event.target.value,
-                                )
+                                setData('appointment_time', event.target.value)
                             }
                             disabled={
-                                loadingTimes ||
-                                availableTimes.length === 0
+                                loadingTimes || availableTimes.length === 0
                             }
                             required
-                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none disabled:bg-slate-100"
                         >
                             <option value="">
                                 {loadingTimes
@@ -494,15 +491,19 @@ function RescheduleForm({
 function AppointmentHistory({ appointment }: { appointment: Appointment }) {
     const { data, setData, post, processing, errors } = useForm({
         method: 'Tunai',
+        bank: 'bca',
     });
 
     const payment = appointment.payment;
 
-    const [showReschedule, setShowReschedule] = useState(false);
+    const isPaid = payment?.status === 'Lunas';
+    const isPendingPayment = payment?.status === 'Belum Dibayar';
+    const canRecordPayment =
+        appointment.status === 'Selesai' &&
+        (!payment || (!isPaid && !isPendingPayment));
 
     const canReschedule =
-        !payment &&
-        ['Menunggu', 'Tidak Hadir'].includes(appointment.status);
+        !payment && ['Menunggu', 'Tidak Hadir'].includes(appointment.status);
 
     function submitPayment(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -511,6 +512,8 @@ function AppointmentHistory({ appointment }: { appointment: Appointment }) {
             preserveScroll: true,
         });
     }
+
+    const [showReschedule, setShowReschedule] = useState(false);
 
     return (
         <div className="rounded-xl border border-slate-200 bg-white p-5">
@@ -561,14 +564,30 @@ function AppointmentHistory({ appointment }: { appointment: Appointment }) {
                     Informasi Pembayaran
                 </h5>
 
-                {payment ? (
-                    <div className="mt-3 rounded-lg bg-green-50 p-4">
+                {payment && (
+                    <div
+                        className={`mt-3 rounded-lg p-4 ${
+                            isPaid
+                                ? 'bg-green-50'
+                                : isPendingPayment
+                                  ? 'bg-amber-50'
+                                  : 'bg-red-50'
+                        }`}
+                    >
                         <div className="flex flex-wrap justify-between gap-2">
                             <span className="text-sm text-slate-600">
                                 Total pembayaran
                             </span>
 
-                            <span className="font-bold text-green-700">
+                            <span
+                                className={`font-bold ${
+                                    isPaid
+                                        ? 'text-green-700'
+                                        : isPendingPayment
+                                          ? 'text-amber-700'
+                                          : 'text-red-700'
+                                }`}
+                            >
                                 {formatCurrency(payment.amount)}
                             </span>
                         </div>
@@ -585,7 +604,11 @@ function AppointmentHistory({ appointment }: { appointment: Appointment }) {
                             Nomor kuitansi: {payment.receipt_number || '-'}
                         </p>
 
-                        {payment.status === 'Lunas' && (
+                        {isPendingPayment && (
+                            <MidtransPaymentBox payment={payment} />
+                        )}
+
+                        {isPaid && (
                             <a
                                 href={`/payments/${payment.id}/receipt`}
                                 target="_blank"
@@ -596,11 +619,14 @@ function AppointmentHistory({ appointment }: { appointment: Appointment }) {
                             </a>
                         )}
                     </div>
-                ) : appointment.status === 'Selesai' ? (
+                )}
+
+                {canRecordPayment ? (
                     <form onSubmit={submitPayment} className="mt-3 space-y-3">
                         <p className="text-sm text-slate-600">
-                            Pertemuan selesai. Silakan catat pembayaran
-                            sebesar Rp100.000.
+                            {payment
+                                ? `Pembayaran sebelumnya berstatus ${payment.status}. Silakan catat ulang pembayaran sebesar Rp100.000.`
+                                : 'Pertemuan selesai. Silakan catat pembayaran sebesar Rp100.000.'}
                         </p>
 
                         <div>
@@ -629,6 +655,35 @@ function AppointmentHistory({ appointment }: { appointment: Appointment }) {
                             )}
                         </div>
 
+                        {data.method === 'Transfer Bank' && (
+                            <div>
+                                <label className="mb-2 block text-sm font-medium text-slate-700">
+                                    Bank Virtual Account
+                                </label>
+
+                                <select
+                                    value={data.bank}
+                                    onChange={(event) =>
+                                        setData('bank', event.target.value)
+                                    }
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
+                                >
+                                    <option value="bca">
+                                        BCA Virtual Account
+                                    </option>
+                                    <option value="bni">
+                                        BNI Virtual Account
+                                    </option>
+                                    <option value="bri">
+                                        BRI Virtual Account
+                                    </option>
+                                    <option value="permata">
+                                        Permata Virtual Account
+                                    </option>
+                                </select>
+                            </div>
+                        )}
+
                         <button
                             type="submit"
                             disabled={processing}
@@ -639,15 +694,18 @@ function AppointmentHistory({ appointment }: { appointment: Appointment }) {
                                 : 'Catat Pembayaran & Buat Kuitansi'}
                         </button>
                     </form>
-                ) : appointment.status === 'Tidak Hadir' ||
-                  appointment.status === 'Dibatalkan' ? (
-                    <p className="mt-2 text-sm text-slate-500">
-                        Tidak ada tagihan untuk pertemuan ini.
-                    </p>
                 ) : (
-                    <p className="mt-2 text-sm text-slate-500">
-                        Pembayaran dapat dicatat setelah pertemuan selesai.
-                    </p>
+                    !payment &&
+                    (appointment.status === 'Tidak Hadir' ||
+                    appointment.status === 'Dibatalkan' ? (
+                        <p className="mt-2 text-sm text-slate-500">
+                            Tidak ada tagihan untuk pertemuan ini.
+                        </p>
+                    ) : appointment.status !== 'Selesai' ? (
+                        <p className="mt-2 text-sm text-slate-500">
+                            Pembayaran dapat dicatat setelah pertemuan selesai.
+                        </p>
+                    ) : null)
                 )}
             </div>
         </div>
@@ -694,7 +752,8 @@ export default function Show({ patient }: Props) {
                                     </p>
 
                                     <h2 className="mt-1 text-4xl font-bold">
-                                        {patient.appointments?.[0]?.queue_number || '-'}
+                                        {patient.appointments?.[0]
+                                            ?.queue_number || '-'}
                                     </h2>
 
                                     <p className="mt-2 text-sm text-blue-100">
@@ -755,7 +814,7 @@ export default function Show({ patient }: Props) {
                                         <p className="text-sm text-slate-500">
                                             Alamat
                                         </p>
-                                        <p className="mt-1 whitespace-pre-line font-semibold text-slate-800">
+                                        <p className="mt-1 font-semibold whitespace-pre-line text-slate-800">
                                             {patient.address}
                                         </p>
                                     </div>
@@ -779,19 +838,27 @@ export default function Show({ patient }: Props) {
 
                                     <div>
                                         <p className="text-sm text-slate-500">
-                                            Tanggal Kunjungan Pertama
+                                            Tanggal Kunjungan Terakhir
                                         </p>
                                         <p className="mt-1 font-semibold text-slate-800">
-                                            {formatDate(patient.appointment_date)}
+                                            {formatDate(
+                                                patient.appointments?.[0]
+                                                    ?.appointment_date ??
+                                                    patient.appointment_date,
+                                            )}
                                         </p>
                                     </div>
 
                                     <div>
                                         <p className="text-sm text-slate-500">
-                                            Waktu Kunjungan Pertama
+                                            Waktu Kunjungan Terakhir
                                         </p>
                                         <p className="mt-1 font-semibold text-slate-800">
-                                            {patient.appointment_time.slice(0, 5)} WIB
+                                            {formatTime(
+                                                patient.appointments?.[0]
+                                                    ?.appointment_time ??
+                                                    patient.appointment_time,
+                                            )}
                                         </p>
                                     </div>
 
@@ -813,7 +880,7 @@ export default function Show({ patient }: Props) {
                                 </h3>
 
                                 <div className="rounded-xl bg-slate-50 p-5">
-                                    <p className="whitespace-pre-line text-sm leading-7 text-slate-700">
+                                    <p className="text-sm leading-7 whitespace-pre-line text-slate-700">
                                         {patient.complaint ||
                                             'Tidak ada keluhan yang dicantumkan.'}
                                     </p>
@@ -824,7 +891,10 @@ export default function Show({ patient }: Props) {
 
                     {/* Form tambah pertemuan */}
                     <section className="mt-8">
-                        <AddAppointmentForm patientId={patient.id} />
+                        <AddAppointmentForm
+                            patientId={patient.id}
+                            patientName={patient.name}
+                        />
                     </section>
 
                     {/* Riwayat pertemuan dan pembayaran */}

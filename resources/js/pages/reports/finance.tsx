@@ -1,4 +1,3 @@
-
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -107,7 +106,7 @@ export default function FinanceReport({
                     {/* HEADER */}
                     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
                         <div>
-                            <p className="text-sm font-bold uppercase tracking-wider text-emerald-700">
+                            <p className="text-sm font-bold tracking-wider text-emerald-700 uppercase">
                                 Terapi Ori
                             </p>
 
@@ -116,7 +115,8 @@ export default function FinanceReport({
                             </h1>
 
                             <p className="mt-2 text-sm text-slate-600">
-                                Rekap pembayaran dan pendapatan pasien Terapi Ori.
+                                Rekap pembayaran dan pendapatan pasien Terapi
+                                Ori.
                             </p>
                         </div>
 
@@ -144,13 +144,19 @@ export default function FinanceReport({
                         <h1 className="text-2xl font-bold">TERAPI ORI</h1>
                         <p>Laporan Keuangan</p>
                         <p className="mt-1 text-sm">
-                            Periode: {startDate ? formatDate(startDate) : 'Semua tanggal'} - {endDate ? formatDate(endDate) : 'Semua tanggal'}
+                            Periode:{' '}
+                            {startDate
+                                ? formatDate(startDate)
+                                : 'Semua tanggal'}{' '}
+                            - {endDate ? formatDate(endDate) : 'Semua tanggal'}
                         </p>
                         <p className="mt-2 text-sm">
-                            Tanggal cetak: {new Date().toLocaleString('id-ID', {
+                            Tanggal cetak:{' '}
+                            {new Date().toLocaleString('id-ID', {
                                 dateStyle: 'long',
                                 timeStyle: 'short',
-                            })} WIB
+                            })}{' '}
+                            WIB
                         </p>
                     </div>
 
@@ -169,8 +175,10 @@ export default function FinanceReport({
                                 <input
                                     type="date"
                                     value={startDate}
-                                    onChange={(e) => setStartDate(e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                    onChange={(e) =>
+                                        setStartDate(e.target.value)
+                                    }
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-blue-800 focus:ring-2 focus:ring-blue-100 focus:outline-none"
                                 />
                             </div>
 
@@ -184,7 +192,7 @@ export default function FinanceReport({
                                     min={startDate || undefined}
                                     value={endDate}
                                     onChange={(e) => setEndDate(e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:border-blue-800 focus:ring-2 focus:ring-blue-100 focus:outline-none"
                                 />
                             </div>
 
@@ -272,24 +280,37 @@ export default function FinanceReport({
                             </h2>
 
                             <p className="mt-1 text-sm text-slate-600">
-                                Daftar transaksi pembayaran pasien yang berhasil.
+                                Daftar transaksi pembayaran pasien yang
+                                berhasil.
                             </p>
                         </div>
 
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[1150px] text-left text-sm">
-                                <thead className="bg-slate-100 text-xs uppercase text-slate-700">
+                                <thead className="bg-slate-100 text-xs text-slate-700 uppercase">
                                     <tr>
                                         <th className="px-5 py-4">No.</th>
-                                        <th className="px-5 py-4">Tanggal Bayar</th>
-                                        <th className="px-5 py-4">Nama Pasien</th>
-                                        <th className="px-5 py-4">Nomor Antrean</th>
-                                        <th className="px-5 py-4">Tanggal Pertemuan</th>
-                                        <th className="px-5 py-4">Nomor Kuitansi</th>
+                                        <th className="px-5 py-4">
+                                            Tanggal Bayar
+                                        </th>
+                                        <th className="px-5 py-4">
+                                            Nama Pasien
+                                        </th>
+                                        <th className="px-5 py-4">
+                                            Nomor Antrean
+                                        </th>
+                                        <th className="px-5 py-4">
+                                            Tanggal Pertemuan
+                                        </th>
+                                        <th className="px-5 py-4">
+                                            Nomor Kuitansi
+                                        </th>
                                         <th className="px-5 py-4">Metode</th>
                                         <th className="px-5 py-4">Nominal</th>
                                         <th className="px-5 py-4">Status</th>
-                                        <th className="px-5 py-4 print:hidden">Kuitansi</th>
+                                        <th className="px-5 py-4 print:hidden">
+                                            Kuitansi
+                                        </th>
                                     </tr>
                                 </thead>
 
@@ -305,25 +326,32 @@ export default function FinanceReport({
                                                 </td>
 
                                                 <td className="px-5 py-4">
-                                                    {formatDate(payment.paid_at)}
+                                                    {formatDate(
+                                                        payment.paid_at,
+                                                    )}
                                                 </td>
 
                                                 <td className="px-5 py-4 font-semibold">
-                                                    {payment.appointment?.patient?.name ?? '-'}
+                                                    {payment.appointment
+                                                        ?.patient?.name ?? '-'}
                                                 </td>
 
                                                 <td className="px-5 py-4 font-bold text-blue-700">
-                                                    {payment.appointment?.queue_number ?? '-'}
+                                                    {payment.appointment
+                                                        ?.queue_number ?? '-'}
                                                 </td>
 
                                                 <td className="px-5 py-4">
                                                     {formatDate(
-                                                        payment.appointment?.appointment_date ?? null,
+                                                        payment.appointment
+                                                            ?.appointment_date ??
+                                                            null,
                                                     )}
                                                 </td>
 
                                                 <td className="px-5 py-4 font-bold text-emerald-700">
-                                                    {payment.receipt_number ?? '-'}
+                                                    {payment.receipt_number ??
+                                                        '-'}
                                                 </td>
 
                                                 <td className="px-5 py-4">
@@ -331,7 +359,9 @@ export default function FinanceReport({
                                                 </td>
 
                                                 <td className="px-5 py-4 font-semibold">
-                                                    {formatRupiah(payment.amount)}
+                                                    {formatRupiah(
+                                                        payment.amount,
+                                                    )}
                                                 </td>
 
                                                 <td className="px-5 py-4">
@@ -358,7 +388,8 @@ export default function FinanceReport({
                                                 colSpan={10}
                                                 className="px-5 py-12 text-center text-slate-500"
                                             >
-                                                Belum ada transaksi pembayaran pada periode ini.
+                                                Belum ada transaksi pembayaran
+                                                pada periode ini.
                                             </td>
                                         </tr>
                                     )}
@@ -367,7 +398,8 @@ export default function FinanceReport({
                         </div>
 
                         <div className="border-t border-slate-200 px-6 py-4 text-sm text-slate-600">
-                            Menampilkan {totalTransactions} transaksi pembayaran.
+                            Menampilkan {totalTransactions} transaksi
+                            pembayaran.
                         </div>
                     </div>
                 </div>

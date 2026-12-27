@@ -109,8 +109,7 @@ export default function PatientHelp({ patientName }: Props) {
     const visibleCategories = faqItems
         .filter(
             (group) =>
-                activeCategory === 'Semua' ||
-                group.category === activeCategory,
+                activeCategory === 'Semua' || group.category === activeCategory,
         )
         .map((group) => ({
             ...group,
@@ -132,7 +131,6 @@ export default function PatientHelp({ patientName }: Props) {
 
             <div className="min-h-screen bg-[#F5F7FB] text-slate-800">
                 <main className="mx-auto max-w-[1600px] space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-
                     {/* HEADER */}
                     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
                         <Link
@@ -156,8 +154,8 @@ export default function PatientHelp({ patientName }: Props) {
 
                                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-500 sm:text-base">
                                     Temukan panduan dan jawaban atas pertanyaan
-                                    seputar pendaftaran, jadwal, pembayaran,
-                                    dan penggunaan akun pasien.
+                                    seputar pendaftaran, jadwal, pembayaran, dan
+                                    penggunaan akun pasien.
                                 </p>
 
                                 <div className="mt-6 flex flex-wrap gap-3">
@@ -180,8 +178,8 @@ export default function PatientHelp({ patientName }: Props) {
                                 </div>
                             </div>
 
-                            <div className="pointer-events-none absolute -right-12 -top-12 hidden h-64 w-64 rounded-full border-[35px] border-blue-100/60 sm:block" />
-                            <div className="pointer-events-none absolute -bottom-24 right-28 hidden h-48 w-48 rounded-full bg-blue-50/80 sm:block" />
+                            <div className="pointer-events-none absolute -top-12 -right-12 hidden h-64 w-64 rounded-full border-[35px] border-blue-100/60 sm:block" />
+                            <div className="pointer-events-none absolute right-28 -bottom-24 hidden h-48 w-48 rounded-full bg-blue-50/80 sm:block" />
                         </div>
                     </section>
 
@@ -192,7 +190,8 @@ export default function PatientHelp({ patientName }: Props) {
                                 Informasi Bantuan
                             </h2>
                             <p className="mt-1 text-sm text-slate-500">
-                                Pilih topik untuk menemukan informasi yang Anda butuhkan.
+                                Pilih topik untuk menemukan informasi yang Anda
+                                butuhkan.
                             </p>
                         </div>
 
@@ -200,17 +199,20 @@ export default function PatientHelp({ patientName }: Props) {
                             {[
                                 {
                                     title: 'Pendaftaran',
-                                    description: 'Panduan membuat dan mengatur jadwal kunjungan.',
+                                    description:
+                                        'Panduan membuat dan mengatur jadwal kunjungan.',
                                     icon: CalendarPlus,
                                 },
                                 {
                                     title: 'Pembayaran',
-                                    description: 'Informasi biaya, metode pembayaran, dan kuitansi.',
+                                    description:
+                                        'Informasi biaya, metode pembayaran, dan kuitansi.',
                                     icon: CreditCard,
                                 },
                                 {
                                     title: 'Keamanan Akun',
-                                    description: 'Informasi profil dan perlindungan akun pasien.',
+                                    description:
+                                        'Informasi profil dan perlindungan akun pasien.',
                                     icon: ShieldCheck,
                                 },
                             ].map((item) => {
@@ -250,7 +252,8 @@ export default function PatientHelp({ patientName }: Props) {
                                     Pertanyaan yang Sering Diajukan
                                 </h2>
                                 <p className="mt-1 text-sm text-slate-500">
-                                    Temukan jawaban berdasarkan topik yang Anda cari.
+                                    Temukan jawaban berdasarkan topik yang Anda
+                                    cari.
                                 </p>
                             </div>
                         </div>
@@ -259,7 +262,7 @@ export default function PatientHelp({ patientName }: Props) {
                         <div className="relative mt-6">
                             <Search
                                 size={19}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                                className="absolute top-1/2 left-4 -translate-y-1/2 text-slate-400"
                             />
 
                             <input
@@ -270,7 +273,7 @@ export default function PatientHelp({ patientName }: Props) {
                                     setOpenQuestion(null);
                                 }}
                                 placeholder="Cari pertanyaan atau kata kunci..."
-                                className="h-12 w-full rounded-xl border border-slate-200 bg-[#F8FAFD] pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#7895B2] focus:bg-white focus:ring-2 focus:ring-blue-100"
+                                className="h-12 w-full rounded-xl border border-slate-200 bg-[#F8FAFD] pr-4 pl-11 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-[#7895B2] focus:bg-white focus:ring-2 focus:ring-blue-100"
                             />
                         </div>
 
@@ -317,7 +320,8 @@ export default function PatientHelp({ patientName }: Props) {
                                                 {group.questions.map((item) => {
                                                     const questionId = `${group.category}-${item.question}`;
                                                     const isOpen =
-                                                        openQuestion === questionId;
+                                                        openQuestion ===
+                                                        questionId;
 
                                                     return (
                                                         <div key={questionId}>
@@ -330,11 +334,15 @@ export default function PatientHelp({ patientName }: Props) {
                                                                             : questionId,
                                                                     )
                                                                 }
-                                                                aria-expanded={isOpen}
+                                                                aria-expanded={
+                                                                    isOpen
+                                                                }
                                                                 className="flex w-full items-center justify-between gap-4 p-4 text-left transition hover:bg-[#F8FAFD] sm:p-5"
                                                             >
-                                                                <span className="text-sm font-semibold leading-relaxed text-slate-700">
-                                                                    {item.question}
+                                                                <span className="text-sm leading-relaxed font-semibold text-slate-700">
+                                                                    {
+                                                                        item.question
+                                                                    }
                                                                 </span>
 
                                                                 <ChevronDown
@@ -350,7 +358,9 @@ export default function PatientHelp({ patientName }: Props) {
                                                             {isOpen && (
                                                                 <div className="border-t border-slate-100 bg-[#F8FAFD] px-4 py-4 sm:px-5">
                                                                     <p className="text-sm leading-relaxed text-slate-600">
-                                                                        {item.answer}
+                                                                        {
+                                                                            item.answer
+                                                                        }
                                                                     </p>
                                                                 </div>
                                                             )}
@@ -372,7 +382,8 @@ export default function PatientHelp({ patientName }: Props) {
                                     </h3>
 
                                     <p className="mt-2 text-sm text-slate-500">
-                                        Coba gunakan kata kunci atau kategori lain.
+                                        Coba gunakan kata kunci atau kategori
+                                        lain.
                                     </p>
                                 </div>
                             )}

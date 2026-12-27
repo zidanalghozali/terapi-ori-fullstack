@@ -1,4 +1,14 @@
 import { Head, Link, router } from '@inertiajs/react';
+import {
+    CheckCircle2,
+    ClipboardList,
+    RotateCcw,
+    Search,
+    UserX,
+    Wallet,
+    XCircle,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface Patient {
@@ -117,32 +127,38 @@ function StatCard({
     title,
     value,
     description,
-    icon,
+    icon: Icon,
+    iconClass = 'bg-blue-50 text-[#173653]',
+    accentClass = 'border-l-[#173653]',
 }: {
     title: string;
     value: string | number;
     description: string;
-    icon: string;
+    icon: LucideIcon;
+    iconClass?: string;
+    accentClass?: string;
 }) {
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div
+            className={`rounded-2xl border border-l-4 border-slate-200 ${accentClass} bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md`}
+        >
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <p className="text-sm font-medium text-slate-500">
                         {title}
                     </p>
 
-                    <h3 className="mt-3 text-2xl font-bold text-slate-800">
+                    <h3 className="mt-3 text-2xl font-bold tracking-tight text-[#173653]">
                         {value}
                     </h3>
 
-                    <p className="mt-2 text-xs text-slate-500">
-                        {description}
-                    </p>
+                    <p className="mt-2 text-xs text-slate-400">{description}</p>
                 </div>
 
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xl">
-                    {icon}
+                <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconClass}`}
+                >
+                    <Icon className="size-5" />
                 </div>
             </div>
         </div>
@@ -205,7 +221,7 @@ export default function AppointmentHistory({
         <>
             <Head title="Riwayat Kunjungan Pasien - Terapi Ori" />
 
-            <div className="min-h-screen bg-slate-50 px-4 py-6 sm:px-8 sm:py-8">
+            <div className="min-h-screen bg-[#F5F7FB] px-4 py-6 sm:px-8 sm:py-8">
                 <div className="mx-auto max-w-7xl">
                     {/* Header */}
                     <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -238,35 +254,45 @@ export default function AppointmentHistory({
                             title="Total Kunjungan"
                             value={statistics.totalVisits}
                             description="Seluruh jadwal pertemuan"
-                            icon="📋"
+                            icon={ClipboardList}
+                            iconClass="bg-blue-50 text-blue-700"
+                            accentClass="border-l-blue-600"
                         />
 
                         <StatCard
                             title="Kunjungan Selesai"
                             value={statistics.completedVisits}
                             description="Pertemuan telah selesai"
-                            icon="✅"
+                            icon={CheckCircle2}
+                            iconClass="bg-emerald-50 text-emerald-700"
+                            accentClass="border-l-emerald-600"
                         />
 
                         <StatCard
                             title="Tidak Hadir"
                             value={statistics.absentVisits}
                             description="Pasien tidak hadir"
-                            icon="👤"
+                            icon={UserX}
+                            iconClass="bg-orange-50 text-orange-700"
+                            accentClass="border-l-orange-500"
                         />
 
                         <StatCard
                             title="Dibatalkan"
                             value={statistics.cancelledVisits}
                             description="Jadwal dibatalkan"
-                            icon="❌"
+                            icon={XCircle}
+                            iconClass="bg-red-50 text-red-700"
+                            accentClass="border-l-red-500"
                         />
 
                         <StatCard
                             title="Total Pendapatan"
                             value={formatCurrency(statistics.totalRevenue)}
                             description="Pembayaran berstatus lunas"
-                            icon="💰"
+                            icon={Wallet}
+                            iconClass="bg-indigo-50 text-indigo-700"
+                            accentClass="border-l-indigo-600"
                         />
                     </div>
 
@@ -278,8 +304,8 @@ export default function AppointmentHistory({
                             </h2>
 
                             <p className="mt-1 text-sm text-slate-500">
-                                Cari kunjungan berdasarkan nama pasien,
-                                nomor antrean, status, atau tanggal.
+                                Cari kunjungan berdasarkan nama pasien, nomor
+                                antrean, status, atau tanggal.
                             </p>
                         </div>
 
@@ -297,7 +323,7 @@ export default function AppointmentHistory({
                                             setSearch(event.target.value)
                                         }
                                         placeholder="Masukkan nama atau nomor antrean..."
-                                        className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                        className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-800 transition outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                                     />
                                 </div>
 
@@ -313,8 +339,12 @@ export default function AppointmentHistory({
                                         }
                                         className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                                     >
-                                        <option value="Semua">Semua Status</option>
-                                        <option value="Menunggu">Menunggu</option>
+                                        <option value="Semua">
+                                            Semua Status
+                                        </option>
+                                        <option value="Menunggu">
+                                            Menunggu
+                                        </option>
                                         <option value="Sedang Dilayani">
                                             Sedang Dilayani
                                         </option>
@@ -363,16 +393,18 @@ export default function AppointmentHistory({
                             <div className="mt-5 flex flex-wrap gap-3">
                                 <button
                                     type="submit"
-                                    className="rounded-lg bg-[#1E3A5F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#162D4A]"
+                                    className="inline-flex items-center gap-2 rounded-xl bg-[#173653] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#234D75]"
                                 >
-                                    🔍 Terapkan Filter
+                                    <Search className="size-4" />
+                                    Terapkan Filter
                                 </button>
 
                                 <button
                                     type="button"
                                     onClick={resetFilters}
-                                    className="rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
                                 >
+                                    <RotateCcw className="size-4" />
                                     Reset Filter
                                 </button>
                             </div>
@@ -388,8 +420,9 @@ export default function AppointmentHistory({
                                 </h2>
 
                                 <p className="mt-1 text-sm text-slate-500">
-                                    Menampilkan {appointments.from ?? 0}–{appointments.to ?? 0}{' '}
-                                    dari {appointments.total} kunjungan
+                                    Menampilkan {appointments.from ?? 0}–
+                                    {appointments.to ?? 0} dari{' '}
+                                    {appointments.total} kunjungan
                                 </p>
                             </div>
 
@@ -404,110 +437,170 @@ export default function AppointmentHistory({
                                 <div className="hidden overflow-x-auto lg:block">
                                     <table className="w-full min-w-[1100px] text-left">
                                         <thead className="bg-slate-50">
-                                            <tr className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                                                <th className="px-5 py-4">Pasien</th>
-                                                <th className="px-5 py-4">Kunjungan</th>
-                                                <th className="px-5 py-4">Antrean</th>
-                                                <th className="px-5 py-4">Status</th>
-                                                <th className="px-5 py-4">Pembayaran</th>
-                                                <th className="px-5 py-4">Kuitansi</th>
-                                                <th className="px-5 py-4">Aksi</th>
+                                            <tr className="text-xs font-bold tracking-wider text-slate-500 uppercase">
+                                                <th className="px-5 py-4">
+                                                    Pasien
+                                                </th>
+                                                <th className="px-5 py-4">
+                                                    Kunjungan
+                                                </th>
+                                                <th className="px-5 py-4">
+                                                    Antrean
+                                                </th>
+                                                <th className="px-5 py-4">
+                                                    Status
+                                                </th>
+                                                <th className="px-5 py-4">
+                                                    Pembayaran
+                                                </th>
+                                                <th className="px-5 py-4">
+                                                    Kuitansi
+                                                </th>
+                                                <th className="px-5 py-4">
+                                                    Aksi
+                                                </th>
                                             </tr>
                                         </thead>
 
                                         <tbody className="divide-y divide-slate-100">
-                                            {appointments.data.map((appointment) => (
-                                                <tr
-                                                    key={appointment.id}
-                                                    className="transition hover:bg-slate-50"
-                                                >
-                                                    <td className="px-5 py-4">
-                                                        <p className="font-semibold text-slate-800">
-                                                            {appointment.patient?.name || 'Pasien tidak ditemukan'}
-                                                        </p>
+                                            {appointments.data.map(
+                                                (appointment) => (
+                                                    <tr
+                                                        key={appointment.id}
+                                                        className="transition hover:bg-slate-50"
+                                                    >
+                                                        <td className="px-5 py-4">
+                                                            <p className="font-semibold text-slate-800">
+                                                                {appointment
+                                                                    .patient
+                                                                    ?.name ||
+                                                                    'Pasien tidak ditemukan'}
+                                                            </p>
 
-                                                        <p className="mt-1 text-xs text-slate-500">
-                                                            {appointment.patient?.whatsapp || '-'}
-                                                        </p>
-                                                    </td>
+                                                            <p className="mt-1 text-xs text-slate-500">
+                                                                {appointment
+                                                                    .patient
+                                                                    ?.whatsapp ||
+                                                                    '-'}
+                                                            </p>
+                                                        </td>
 
-                                                    <td className="px-5 py-4">
-                                                        <p className="text-sm font-medium text-slate-800">
-                                                            {formatDate(appointment.appointment_date)}
-                                                        </p>
-
-                                                        <p className="mt-1 text-xs text-slate-500">
-                                                            {formatTime(appointment.appointment_time)}
-                                                        </p>
-                                                    </td>
-
-                                                    <td className="px-5 py-4">
-                                                        <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-700">
-                                                            {appointment.queue_number || '-'}
-                                                        </span>
-                                                    </td>
-
-                                                    <td className="px-5 py-4">
-                                                        <span className={`inline-block rounded-full px-3 py-1.5 text-xs font-semibold ${statusColor(appointment.status)}`}>
-                                                            {appointment.status}
-                                                        </span>
-                                                    </td>
-
-                                                    <td className="px-5 py-4">
-                                                        {appointment.payment ? (
-                                                            <>
-                                                                <p className="text-sm font-semibold text-slate-800">
-                                                                    {formatCurrency(appointment.payment.amount)}
-                                                                </p>
-
-                                                                <span className={`mt-1 inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${paymentColor(appointment.payment)}`}>
-                                                                    {appointment.payment.status}
-                                                                </span>
-
-                                                                <p className="mt-1 text-xs text-slate-500">
-                                                                    {appointment.payment.method}
-                                                                </p>
-                                                            </>
-                                                        ) : (
-                                                            <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${paymentColor(null)}`}>
-                                                                Belum dibayar
-                                                            </span>
-                                                        )}
-                                                    </td>
-
-                                                    <td className="px-5 py-4">
-                                                        {appointment.payment?.receipt_number ? (
-                                                            <div>
-                                                                <p className="text-xs font-semibold text-slate-700">
-                                                                    {appointment.payment.receipt_number}
-                                                                </p>
-
-                                                                {appointment.payment.status === 'Lunas' && (
-                                                                    <a
-                                                                        href={`/payments/${appointment.payment.id}/receipt`}
-                                                                        target="_blank"
-                                                                        rel="noreferrer"
-                                                                        className="mt-2 inline-block text-xs font-semibold text-blue-700 hover:underline"
-                                                                    >
-                                                                        Lihat kuitansi ↗
-                                                                    </a>
+                                                        <td className="px-5 py-4">
+                                                            <p className="text-sm font-medium text-slate-800">
+                                                                {formatDate(
+                                                                    appointment.appointment_date,
                                                                 )}
-                                                            </div>
-                                                        ) : (
-                                                            <span className="text-xs text-slate-400">-</span>
-                                                        )}
-                                                    </td>
+                                                            </p>
 
-                                                    <td className="px-5 py-4">
-                                                        <Link
-                                                            href={`/patients/${appointment.patient_id}`}
-                                                            className="inline-block rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
-                                                        >
-                                                            Detail Pasien
-                                                        </Link>
-                                                    </td>
-                                                </tr>
-                                            ))}
+                                                            <p className="mt-1 text-xs text-slate-500">
+                                                                {formatTime(
+                                                                    appointment.appointment_time,
+                                                                )}
+                                                            </p>
+                                                        </td>
+
+                                                        <td className="px-5 py-4">
+                                                            <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-700">
+                                                                {appointment.queue_number ||
+                                                                    '-'}
+                                                            </span>
+                                                        </td>
+
+                                                        <td className="px-5 py-4">
+                                                            <span
+                                                                className={`inline-block rounded-full px-3 py-1.5 text-xs font-semibold ${statusColor(appointment.status)}`}
+                                                            >
+                                                                {
+                                                                    appointment.status
+                                                                }
+                                                            </span>
+                                                        </td>
+
+                                                        <td className="px-5 py-4">
+                                                            {appointment.payment ? (
+                                                                <>
+                                                                    <p className="text-sm font-semibold text-slate-800">
+                                                                        {formatCurrency(
+                                                                            appointment
+                                                                                .payment
+                                                                                .amount,
+                                                                        )}
+                                                                    </p>
+
+                                                                    <span
+                                                                        className={`mt-1 inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${paymentColor(appointment.payment)}`}
+                                                                    >
+                                                                        {
+                                                                            appointment
+                                                                                .payment
+                                                                                .status
+                                                                        }
+                                                                    </span>
+
+                                                                    <p className="mt-1 text-xs text-slate-500">
+                                                                        {
+                                                                            appointment
+                                                                                .payment
+                                                                                .method
+                                                                        }
+                                                                    </p>
+                                                                </>
+                                                            ) : (
+                                                                <span
+                                                                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ${paymentColor(null)}`}
+                                                                >
+                                                                    Belum
+                                                                    dibayar
+                                                                </span>
+                                                            )}
+                                                        </td>
+
+                                                        <td className="px-5 py-4">
+                                                            {appointment.payment
+                                                                ?.receipt_number ? (
+                                                                <div>
+                                                                    <p className="text-xs font-semibold text-slate-700">
+                                                                        {
+                                                                            appointment
+                                                                                .payment
+                                                                                .receipt_number
+                                                                        }
+                                                                    </p>
+
+                                                                    {appointment
+                                                                        .payment
+                                                                        .status ===
+                                                                        'Lunas' && (
+                                                                        <a
+                                                                            href={`/payments/${appointment.payment.id}/receipt`}
+                                                                            target="_blank"
+                                                                            rel="noreferrer"
+                                                                            className="mt-2 inline-block text-xs font-semibold text-blue-700 hover:underline"
+                                                                        >
+                                                                            Lihat
+                                                                            kuitansi
+                                                                            ↗
+                                                                        </a>
+                                                                    )}
+                                                                </div>
+                                                            ) : (
+                                                                <span className="text-xs text-slate-400">
+                                                                    -
+                                                                </span>
+                                                            )}
+                                                        </td>
+
+                                                        <td className="px-5 py-4">
+                                                            <Link
+                                                                href={`/patients/${appointment.patient_id}`}
+                                                                className="inline-block rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                                                            >
+                                                                Detail Pasien
+                                                            </Link>
+                                                        </td>
+                                                    </tr>
+                                                ),
+                                            )}
                                         </tbody>
                                     </table>
                                 </div>
@@ -522,15 +615,20 @@ export default function AppointmentHistory({
                                             <div className="flex flex-wrap items-start justify-between gap-3">
                                                 <div>
                                                     <h3 className="font-bold text-slate-800">
-                                                        {appointment.patient?.name || 'Pasien tidak ditemukan'}
+                                                        {appointment.patient
+                                                            ?.name ||
+                                                            'Pasien tidak ditemukan'}
                                                     </h3>
 
                                                     <p className="mt-1 text-xs text-slate-500">
-                                                        {appointment.patient?.whatsapp || '-'}
+                                                        {appointment.patient
+                                                            ?.whatsapp || '-'}
                                                     </p>
                                                 </div>
 
-                                                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColor(appointment.status)}`}>
+                                                <span
+                                                    className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColor(appointment.status)}`}
+                                                >
                                                     {appointment.status}
                                                 </span>
                                             </div>
@@ -542,7 +640,9 @@ export default function AppointmentHistory({
                                                     </p>
 
                                                     <p className="mt-1 text-sm font-semibold text-slate-800">
-                                                        {formatDate(appointment.appointment_date)}
+                                                        {formatDate(
+                                                            appointment.appointment_date,
+                                                        )}
                                                     </p>
                                                 </div>
 
@@ -552,7 +652,9 @@ export default function AppointmentHistory({
                                                     </p>
 
                                                     <p className="mt-1 text-sm font-semibold text-slate-800">
-                                                        {formatTime(appointment.appointment_time)}
+                                                        {formatTime(
+                                                            appointment.appointment_time,
+                                                        )}
                                                     </p>
                                                 </div>
 
@@ -562,7 +664,8 @@ export default function AppointmentHistory({
                                                     </p>
 
                                                     <p className="mt-1 text-sm font-semibold text-slate-800">
-                                                        {appointment.queue_number || '-'}
+                                                        {appointment.queue_number ||
+                                                            '-'}
                                                     </p>
                                                 </div>
 
@@ -573,24 +676,39 @@ export default function AppointmentHistory({
 
                                                     <p className="mt-1 text-sm font-semibold text-slate-800">
                                                         {appointment.payment
-                                                            ? formatCurrency(appointment.payment.amount)
+                                                            ? formatCurrency(
+                                                                  appointment
+                                                                      .payment
+                                                                      .amount,
+                                                              )
                                                             : 'Belum dibayar'}
                                                     </p>
 
                                                     {appointment.payment && (
-                                                        <span className={`mt-1 inline-block rounded-full px-2 py-1 text-xs font-semibold ${paymentColor(appointment.payment)}`}>
-                                                            {appointment.payment.status}
+                                                        <span
+                                                            className={`mt-1 inline-block rounded-full px-2 py-1 text-xs font-semibold ${paymentColor(appointment.payment)}`}
+                                                        >
+                                                            {
+                                                                appointment
+                                                                    .payment
+                                                                    .status
+                                                            }
                                                         </span>
                                                     )}
                                                 </div>
                                             </div>
 
                                             <div className="mt-4 border-t border-slate-100 pt-4">
-                                                {appointment.payment?.receipt_number && (
+                                                {appointment.payment
+                                                    ?.receipt_number && (
                                                     <p className="mb-3 text-xs text-slate-600">
                                                         Kuitansi:{' '}
                                                         <span className="font-semibold">
-                                                            {appointment.payment.receipt_number}
+                                                            {
+                                                                appointment
+                                                                    .payment
+                                                                    .receipt_number
+                                                            }
                                                         </span>
                                                     </p>
                                                 )}
@@ -603,7 +721,9 @@ export default function AppointmentHistory({
                                                         Detail Pasien
                                                     </Link>
 
-                                                    {appointment.payment?.status === 'Lunas' && (
+                                                    {appointment.payment
+                                                        ?.status ===
+                                                        'Lunas' && (
                                                         <a
                                                             href={`/payments/${appointment.payment.id}/receipt`}
                                                             target="_blank"
@@ -621,9 +741,11 @@ export default function AppointmentHistory({
                             </>
                         ) : (
                             <div className="px-5 py-16 text-center">
-                                <div className="text-5xl">📋</div>
+                                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                                    <ClipboardList className="size-7" />
+                                </div>
 
-                                <h3 className="mt-4 text-lg font-bold text-slate-800">
+                                <h3 className="mt-4 text-lg font-bold text-[#173653]">
                                     Riwayat Tidak Ditemukan
                                 </h3>
 
@@ -635,8 +757,9 @@ export default function AppointmentHistory({
                                 <button
                                     type="button"
                                     onClick={resetFilters}
-                                    className="mt-5 rounded-lg bg-[#1E3A5F] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#162D4A]"
+                                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#173653] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#234D75]"
                                 >
+                                    <RotateCcw className="size-4" />
                                     Reset Pencarian
                                 </button>
                             </div>

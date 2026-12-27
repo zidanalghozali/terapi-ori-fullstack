@@ -38,6 +38,12 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
+        if ($request->user()->patient()->exists()) {
+            $request->user()->patient()->update([
+                'name' => $request->user()->name,
+            ]);
+        }
+
         Inertia::flash('toast', [
             'type' => 'success',
             'message' => __('Profile updated.'),

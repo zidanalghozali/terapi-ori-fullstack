@@ -195,10 +195,7 @@ function getLocalDateKey(): string {
     return `${year}-${month}-${day}`;
 }
 
-function updateAppointmentStatus(
-    appointmentId: number,
-    status: string,
-): void {
+function updateAppointmentStatus(appointmentId: number, status: string): void {
     router.patch(
         `/appointments/${appointmentId}/status`,
         { status },
@@ -244,7 +241,8 @@ export default function Dashboard({
 
     const todayAppointments = appointments.filter(
         (appointment) =>
-            String(appointment.appointment_date ?? '').slice(0, 10) === todayKey,
+            String(appointment.appointment_date ?? '').slice(0, 10) ===
+            todayKey,
     );
 
     const waitingNotifications = todayAppointments.filter(
@@ -277,11 +275,11 @@ export default function Dashboard({
 
             const matchesDate =
                 !filterDate ||
-                String(appointment.appointment_date ?? '').slice(0, 10) === filterDate;
+                String(appointment.appointment_date ?? '').slice(0, 10) ===
+                    filterDate;
 
             const matchesStatus =
-                filterStatus === 'Semua' ||
-                appointment.status === filterStatus;
+                filterStatus === 'Semua' || appointment.status === filterStatus;
 
             return matchesSearch && matchesDate && matchesStatus;
         });
@@ -328,10 +326,7 @@ export default function Dashboard({
         },
     ];
 
-    const maxRevenue = Math.max(
-        ...chartData.map((item) => item.revenue),
-        1,
-    );
+    const maxRevenue = Math.max(...chartData.map((item) => item.revenue), 1);
 
     const maxVisits = Math.max(
         ...chartData.map(
@@ -401,11 +396,10 @@ export default function Dashboard({
 
             <div className="min-h-screen bg-[#F5F7FB] text-slate-800">
                 <main className="mx-auto max-w-[1600px] space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-
                     {/* Header */}
                     <section className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                         <div>
-                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#527092]">
+                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-[#527092] uppercase">
                                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                                 Sistem Informasi Terapi Ori
                             </div>
@@ -415,7 +409,8 @@ export default function Dashboard({
                             </h1>
 
                             <p className="mt-2 text-sm text-slate-500">
-                                Selamat datang kembali. Berikut ringkasan aktivitas klinik Anda.
+                                Selamat datang kembali. Berikut ringkasan
+                                aktivitas klinik Anda.
                             </p>
                         </div>
 
@@ -426,7 +421,7 @@ export default function Dashboard({
                                 </div>
 
                                 <div>
-                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                    <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
                                         Hari ini
                                     </p>
                                     <p className="mt-0.5 text-sm font-semibold text-slate-800">
@@ -437,7 +432,7 @@ export default function Dashboard({
 
                             <Link
                                 href="/laporan"
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#173653] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#173653]/15 transition hover:-translate-y-0.5 hover:bg-[#234D75] focus:outline-none focus:ring-2 focus:ring-[#173653]/30 focus:ring-offset-2"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#173653] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#173653]/15 transition hover:-translate-y-0.5 hover:bg-[#234D75] focus:ring-2 focus:ring-[#173653]/30 focus:ring-offset-2 focus:outline-none"
                             >
                                 <Icon name="chart" className="h-4 w-4" />
                                 Laporan Pendaftaran
@@ -461,13 +456,15 @@ export default function Dashboard({
                             {statisticCards.map((card) => (
                                 <div
                                     key={card.title}
-                                    className={`group rounded-2xl border border-slate-200 border-l-4 ${card.accent} bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-200/60`}
+                                    className={`group rounded-2xl border border-l-4 border-slate-200 ${card.accent} bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-200/60`}
                                 >
                                     <div className="flex items-center justify-between">
                                         <p className="text-sm font-medium text-slate-500">
                                             {card.title}
                                         </p>
-                                        <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${card.color}`}>
+                                        <div
+                                            className={`flex h-11 w-11 items-center justify-center rounded-xl ${card.color}`}
+                                        >
                                             <Icon name={card.icon} />
                                         </div>
                                     </div>
@@ -487,8 +484,8 @@ export default function Dashboard({
                     {/* Ringkasan Keuangan */}
                     <section className="grid gap-4 lg:grid-cols-2">
                         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#173653] to-[#28547C] p-6 text-white shadow-lg shadow-[#173653]/15">
-                            <div className="absolute -right-8 -top-10 h-44 w-44 rounded-full border-[24px] border-white/5" />
-                            <div className="absolute -bottom-16 right-24 h-36 w-36 rounded-full bg-white/5" />
+                            <div className="absolute -top-10 -right-8 h-44 w-44 rounded-full border-[24px] border-white/5" />
+                            <div className="absolute right-24 -bottom-16 h-36 w-36 rounded-full bg-white/5" />
 
                             <div className="relative flex items-start justify-between">
                                 <div>
@@ -496,7 +493,10 @@ export default function Dashboard({
                                         Total Pendapatan 7 Hari
                                     </p>
                                     <h3 className="mt-3 text-3xl font-bold tracking-tight">
-                                        Rp {totalWeeklyRevenue.toLocaleString('id-ID')}
+                                        Rp{' '}
+                                        {totalWeeklyRevenue.toLocaleString(
+                                            'id-ID',
+                                        )}
                                     </h3>
                                     <p className="mt-2 text-xs text-blue-100/80">
                                         Berdasarkan pembayaran yang tercatat
@@ -516,7 +516,9 @@ export default function Dashboard({
                                         Total Pertemuan 7 Hari
                                     </p>
                                     <h3 className="mt-3 text-3xl font-bold tracking-tight text-[#173653]">
-                                        {totalWeeklyVisits.toLocaleString('id-ID')}
+                                        {totalWeeklyVisits.toLocaleString(
+                                            'id-ID',
+                                        )}
                                         <span className="ml-2 text-base font-medium text-slate-400">
                                             Pertemuan
                                         </span>
@@ -552,12 +554,16 @@ export default function Dashboard({
                                 </div>
 
                                 <p className="mt-3 text-sm text-slate-500">
-                                    Pantau antrean, ketidakhadiran, dan pembayaran pasien.
+                                    Pantau antrean, ketidakhadiran, dan
+                                    pembayaran pasien.
                                 </p>
                             </div>
 
                             <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-600">
-                                <Icon name="calendar" className="h-4 w-4 text-[#527092]" />
+                                <Icon
+                                    name="calendar"
+                                    className="h-4 w-4 text-[#527092]"
+                                />
                                 {today}
                             </div>
                         </div>
@@ -570,7 +576,9 @@ export default function Dashboard({
                                 >
                                     <div className="flex items-center justify-between gap-3 p-4">
                                         <div className="flex min-w-0 items-center gap-3">
-                                            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${group.iconClass}`}>
+                                            <div
+                                                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${group.iconClass}`}
+                                            >
                                                 <Icon name={group.icon} />
                                             </div>
 
@@ -579,7 +587,9 @@ export default function Dashboard({
                                             </h3>
                                         </div>
 
-                                        <span className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs font-bold ${group.countClass}`}>
+                                        <span
+                                            className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs font-bold ${group.countClass}`}
+                                        >
                                             {group.items.length}
                                         </span>
                                     </div>
@@ -593,35 +603,50 @@ export default function Dashboard({
                                     <div className="space-y-2 border-t border-slate-100 bg-slate-50/60 p-3">
                                         {group.items.length > 0 ? (
                                             <>
-                                                {group.items.slice(0, 4).map((appointment) => (
-                                                    <div
-                                                        key={appointment.id}
-                                                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white p-3 transition hover:border-blue-100 hover:shadow-sm"
-                                                    >
-                                                        <div className="min-w-0">
-                                                            <p className="truncate text-sm font-semibold text-slate-800">
-                                                                {appointment.patient?.name ?? 'Pasien tidak ditemukan'}
-                                                            </p>
-                                                            <p className="mt-1 text-xs text-slate-500">
-                                                                Antrean {appointment.queue_number || '—'}
-                                                            </p>
-                                                            <p className="mt-1 text-[11px] text-slate-400">
-                                                                {formatDate(appointment.appointment_date)} · {formatTime(appointment.appointment_time)}
-                                                            </p>
-                                                        </div>
-
-                                                        <Link
-                                                            href={`/patients/${appointment.patient_id}`}
-                                                            className="shrink-0 rounded-lg px-2.5 py-2 text-xs font-bold text-[#1E4770] transition hover:bg-blue-50"
+                                                {group.items
+                                                    .slice(0, 4)
+                                                    .map((appointment) => (
+                                                        <div
+                                                            key={appointment.id}
+                                                            className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white p-3 transition hover:border-blue-100 hover:shadow-sm"
                                                         >
-                                                            Detail
-                                                        </Link>
-                                                    </div>
-                                                ))}
+                                                            <div className="min-w-0">
+                                                                <p className="truncate text-sm font-semibold text-slate-800">
+                                                                    {appointment
+                                                                        .patient
+                                                                        ?.name ??
+                                                                        'Pasien tidak ditemukan'}
+                                                                </p>
+                                                                <p className="mt-1 text-xs text-slate-500">
+                                                                    Antrean{' '}
+                                                                    {appointment.queue_number ||
+                                                                        '—'}
+                                                                </p>
+                                                                <p className="mt-1 text-[11px] text-slate-400">
+                                                                    {formatDate(
+                                                                        appointment.appointment_date,
+                                                                    )}{' '}
+                                                                    ·{' '}
+                                                                    {formatTime(
+                                                                        appointment.appointment_time,
+                                                                    )}
+                                                                </p>
+                                                            </div>
+
+                                                            <Link
+                                                                href={`/patients/${appointment.patient_id}`}
+                                                                className="shrink-0 rounded-lg px-2.5 py-2 text-xs font-bold text-[#1E4770] transition hover:bg-blue-50"
+                                                            >
+                                                                Detail
+                                                            </Link>
+                                                        </div>
+                                                    ))}
 
                                                 {group.items.length > 4 && (
                                                     <p className="py-2 text-center text-xs text-slate-500">
-                                                        Dan {group.items.length - 4} data lainnya.
+                                                        Dan{' '}
+                                                        {group.items.length - 4}{' '}
+                                                        data lainnya.
                                                     </p>
                                                 )}
                                             </>
@@ -642,7 +667,8 @@ export default function Dashboard({
 
                         {totalNotifications === 0 && (
                             <div className="border-t border-emerald-100 bg-emerald-50/60 px-5 py-4 text-center text-sm font-medium text-emerald-700">
-                                Semua informasi penting sudah tertangani. Tidak ada notifikasi baru.
+                                Semua informasi penting sudah tertangani. Tidak
+                                ada notifikasi baru.
                             </div>
                         )}
                     </section>
@@ -682,14 +708,15 @@ export default function Dashboard({
                                                 title={`Rp ${item.revenue.toLocaleString('id-ID')}`}
                                                 className="w-full max-w-12 rounded-t-lg bg-gradient-to-t from-[#173653] to-[#4B82B4] transition-all duration-500 hover:from-[#234D75] hover:to-blue-400"
                                                 style={{
-                                                    height: item.revenue > 0
-                                                        ? `${Math.max((item.revenue / maxRevenue) * 100, 3)}%`
-                                                        : '2px',
+                                                    height:
+                                                        item.revenue > 0
+                                                            ? `${Math.max((item.revenue / maxRevenue) * 100, 3)}%`
+                                                            : '2px',
                                                 }}
                                             />
                                         </div>
 
-                                        <span className="whitespace-nowrap text-[10px] font-medium text-slate-400">
+                                        <span className="text-[10px] font-medium whitespace-nowrap text-slate-400">
                                             {item.label}
                                         </span>
                                     </div>
@@ -723,11 +750,26 @@ export default function Dashboard({
                                         item.cancelled;
 
                                     const segments = [
-                                        { value: item.waiting, color: 'bg-amber-400' },
-                                        { value: item.inProgress, color: 'bg-blue-500' },
-                                        { value: item.completed, color: 'bg-emerald-500' },
-                                        { value: item.absent, color: 'bg-orange-500' },
-                                        { value: item.cancelled, color: 'bg-slate-400' },
+                                        {
+                                            value: item.waiting,
+                                            color: 'bg-amber-400',
+                                        },
+                                        {
+                                            value: item.inProgress,
+                                            color: 'bg-blue-500',
+                                        },
+                                        {
+                                            value: item.completed,
+                                            color: 'bg-emerald-500',
+                                        },
+                                        {
+                                            value: item.absent,
+                                            color: 'bg-orange-500',
+                                        },
+                                        {
+                                            value: item.cancelled,
+                                            color: 'bg-slate-400',
+                                        },
                                     ];
 
                                     return (
@@ -740,21 +782,24 @@ export default function Dashboard({
                                             </span>
 
                                             <div className="flex h-40 w-full max-w-12 flex-col-reverse overflow-hidden rounded-t-lg bg-slate-50">
-                                                {segments.map((segment, index) => (
-                                                    <div
-                                                        key={index}
-                                                        className={`${segment.color} transition-all duration-500`}
-                                                        style={{
-                                                            height: total > 0
-                                                                ? `${(segment.value / maxVisits) * 100}%`
-                                                                : '0%',
-                                                        }}
-                                                        title={`${segment.value} pertemuan`}
-                                                    />
-                                                ))}
+                                                {segments.map(
+                                                    (segment, index) => (
+                                                        <div
+                                                            key={index}
+                                                            className={`${segment.color} transition-all duration-500`}
+                                                            style={{
+                                                                height:
+                                                                    total > 0
+                                                                        ? `${(segment.value / maxVisits) * 100}%`
+                                                                        : '0%',
+                                                            }}
+                                                            title={`${segment.value} pertemuan`}
+                                                        />
+                                                    ),
+                                                )}
                                             </div>
 
-                                            <span className="whitespace-nowrap text-[10px] font-medium text-slate-400">
+                                            <span className="text-[10px] font-medium whitespace-nowrap text-slate-400">
                                                 {item.label}
                                             </span>
                                         </div>
@@ -764,14 +809,31 @@ export default function Dashboard({
 
                             <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 border-t border-slate-100 pt-4 text-[11px] text-slate-500">
                                 {[
-                                    { label: 'Menunggu', color: 'bg-amber-400' },
+                                    {
+                                        label: 'Menunggu',
+                                        color: 'bg-amber-400',
+                                    },
                                     { label: 'Dilayani', color: 'bg-blue-500' },
-                                    { label: 'Selesai', color: 'bg-emerald-500' },
-                                    { label: 'Tidak Hadir', color: 'bg-orange-500' },
-                                    { label: 'Dibatalkan', color: 'bg-slate-400' },
+                                    {
+                                        label: 'Selesai',
+                                        color: 'bg-emerald-500',
+                                    },
+                                    {
+                                        label: 'Tidak Hadir',
+                                        color: 'bg-orange-500',
+                                    },
+                                    {
+                                        label: 'Dibatalkan',
+                                        color: 'bg-slate-400',
+                                    },
                                 ].map((item) => (
-                                    <span key={item.label} className="flex items-center gap-1.5">
-                                        <span className={`h-2.5 w-2.5 rounded-sm ${item.color}`} />
+                                    <span
+                                        key={item.label}
+                                        className="flex items-center gap-1.5"
+                                    >
+                                        <span
+                                            className={`h-2.5 w-2.5 rounded-sm ${item.color}`}
+                                        />
                                         {item.label}
                                     </span>
                                 ))}
@@ -794,67 +856,81 @@ export default function Dashboard({
                                 </div>
 
                                 <p className="mt-3 text-sm text-slate-500">
-                                    Cari pasien, saring jadwal, dan perbarui status pertemuan.
+                                    Cari pasien, saring jadwal, dan perbarui
+                                    status pertemuan.
                                 </p>
                             </div>
 
                             <div className="rounded-xl bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-600">
-                                {filteredAppointments.length} dari {appointments.length} jadwal
+                                {filteredAppointments.length} dari{' '}
+                                {appointments.length} jadwal
                             </div>
                         </div>
 
                         {/* Filter */}
                         <div className="grid gap-4 border-b border-slate-100 bg-[#F8FAFD] p-5 sm:grid-cols-2 lg:grid-cols-4 lg:p-6">
                             <div className="lg:col-span-2">
-                                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                                <label className="mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase">
                                     Cari Pasien
                                 </label>
 
                                 <div className="relative">
                                     <Icon
                                         name="search"
-                                        className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                                        className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
                                     />
 
                                     <input
                                         type="text"
                                         value={search}
-                                        onChange={(event) => setSearch(event.target.value)}
+                                        onChange={(event) =>
+                                            setSearch(event.target.value)
+                                        }
                                         placeholder="Nama pasien atau nomor antrean..."
-                                        className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#527DA6] focus:ring-4 focus:ring-blue-50"
+                                        className="w-full rounded-xl border border-slate-200 bg-white py-3 pr-4 pl-10 text-sm text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-[#527DA6] focus:ring-4 focus:ring-blue-50"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                                <label className="mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase">
                                     Filter Tanggal
                                 </label>
 
                                 <input
                                     type="date"
                                     value={filterDate}
-                                    onChange={(event) => setFilterDate(event.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-700 outline-none transition focus:border-[#527DA6] focus:ring-4 focus:ring-blue-50"
+                                    onChange={(event) =>
+                                        setFilterDate(event.target.value)
+                                    }
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-700 transition outline-none focus:border-[#527DA6] focus:ring-4 focus:ring-blue-50"
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                                <label className="mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase">
                                     Filter Status
                                 </label>
 
                                 <select
                                     value={filterStatus}
-                                    onChange={(event) => setFilterStatus(event.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-700 outline-none transition focus:border-[#527DA6] focus:ring-4 focus:ring-blue-50"
+                                    onChange={(event) =>
+                                        setFilterStatus(event.target.value)
+                                    }
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-700 transition outline-none focus:border-[#527DA6] focus:ring-4 focus:ring-blue-50"
                                 >
                                     <option value="Semua">Semua Status</option>
                                     <option value="Menunggu">Menunggu</option>
-                                    <option value="Sedang Dilayani">Sedang Dilayani</option>
+                                    <option value="Sedang Dilayani">
+                                        Sedang Dilayani
+                                    </option>
                                     <option value="Selesai">Selesai</option>
-                                    <option value="Tidak Hadir">Tidak Hadir</option>
-                                    <option value="Dibatalkan">Dibatalkan</option>
+                                    <option value="Tidak Hadir">
+                                        Tidak Hadir
+                                    </option>
+                                    <option value="Dibatalkan">
+                                        Dibatalkan
+                                    </option>
                                 </select>
                             </div>
 
@@ -888,112 +964,176 @@ export default function Dashboard({
                         {filteredAppointments.length > 0 ? (
                             <div className="overflow-x-auto">
                                 <table className="w-full min-w-[1100px] text-left text-sm">
-                                    <thead className="bg-[#F8FAFD] text-[11px] uppercase tracking-wider text-slate-500">
+                                    <thead className="bg-[#F8FAFD] text-[11px] tracking-wider text-slate-500 uppercase">
                                         <tr>
-                                            <th className="px-6 py-4 font-bold">Antrean</th>
-                                            <th className="px-6 py-4 font-bold">Nama Pasien</th>
-                                            <th className="px-6 py-4 font-bold">Tanggal</th>
-                                            <th className="px-6 py-4 font-bold">Jam</th>
-                                            <th className="px-6 py-4 font-bold">Status</th>
-                                            <th className="px-6 py-4 font-bold">Ubah Status</th>
-                                            <th className="px-6 py-4 text-right font-bold">Detail</th>
+                                            <th className="px-6 py-4 font-bold">
+                                                Antrean
+                                            </th>
+                                            <th className="px-6 py-4 font-bold">
+                                                Nama Pasien
+                                            </th>
+                                            <th className="px-6 py-4 font-bold">
+                                                Tanggal
+                                            </th>
+                                            <th className="px-6 py-4 font-bold">
+                                                Jam
+                                            </th>
+                                            <th className="px-6 py-4 font-bold">
+                                                Status
+                                            </th>
+                                            <th className="px-6 py-4 font-bold">
+                                                Ubah Status
+                                            </th>
+                                            <th className="px-6 py-4 text-right font-bold">
+                                                Detail
+                                            </th>
                                         </tr>
                                     </thead>
-                                                                        
+
                                     <tbody className="divide-y divide-slate-100">
-                                        {filteredAppointments.map((appointment) => {
-                                            const isPaid = Boolean(appointment.payment);
-                                            const currentStatus = appointment.status || 'Menunggu';
+                                        {filteredAppointments.map(
+                                            (appointment) => {
+                                                const isPaid = Boolean(
+                                                    appointment.payment,
+                                                );
+                                                const currentStatus =
+                                                    appointment.status ||
+                                                    'Menunggu';
 
-                                            const statusOptions =
-                                                currentStatus === 'Menunggu'
-                                                    ? ['Menunggu', 'Sedang Dilayani', 'Tidak Hadir', 'Dibatalkan']
-                                                    : currentStatus === 'Sedang Dilayani'
-                                                        ? ['Sedang Dilayani', 'Selesai', 'Dibatalkan']
-                                                        : [];
+                                                const statusOptions =
+                                                    currentStatus === 'Menunggu'
+                                                        ? [
+                                                              'Menunggu',
+                                                              'Sedang Dilayani',
+                                                              'Tidak Hadir',
+                                                              'Dibatalkan',
+                                                          ]
+                                                        : currentStatus ===
+                                                            'Sedang Dilayani'
+                                                          ? [
+                                                                'Sedang Dilayani',
+                                                                'Selesai',
+                                                                'Dibatalkan',
+                                                            ]
+                                                          : [];
 
-                                            return (
-                                                <tr
-                                                    key={appointment.id}
-                                                    className="transition hover:bg-blue-50/40"
-                                                >
-                                                    <td className="px-6 py-4">
-                                                        <span className="font-semibold text-[#173653]">
-                                                            {appointment.queue_number || '—'}
-                                                        </span>
-                                                    </td>
-
-                                                    <td className="px-6 py-4">
-                                                        <span className="font-medium text-slate-800">
-                                                            {appointment.patient?.name ?? 'Pasien tidak ditemukan'}
-                                                        </span>
-                                                    </td>
-
-                                                    <td className="px-6 py-4">
-                                                        {formatDate(appointment.appointment_date)}
-                                                    </td>
-
-                                                    <td className="px-6 py-4">
-                                                        {formatTime(appointment.appointment_time)}
-                                                    </td>
-
-                                                    <td className="px-6 py-4">
-                                                        <span
-                                                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${getStatusStyle(currentStatus)}`}
-                                                        >
-                                                            {currentStatus}
-                                                        </span>
-                                                    </td>
-
-                                                    <td className="px-6 py-4">
-                                                        {isPaid ? (
-                                                            <span className="text-xs font-medium text-slate-400">
-                                                                Status terkunci
+                                                return (
+                                                    <tr
+                                                        key={appointment.id}
+                                                        className="transition hover:bg-blue-50/40"
+                                                    >
+                                                        <td className="px-6 py-4">
+                                                            <span className="font-semibold text-[#173653]">
+                                                                {appointment.queue_number ||
+                                                                    '—'}
                                                             </span>
-                                                        ) : statusOptions.length === 0 ? (
-                                                            <span className="text-xs font-medium text-slate-400">
-                                                                Status final
+                                                        </td>
+
+                                                        <td className="px-6 py-4">
+                                                            <span className="font-medium text-slate-800">
+                                                                {appointment
+                                                                    .patient
+                                                                    ?.name ??
+                                                                    'Pasien tidak ditemukan'}
                                                             </span>
-                                                        ) : (
-                                                            <select
-                                                                value={currentStatus}
-                                                                onChange={(event) =>
-                                                                    updateAppointmentStatus(
-                                                                        appointment.id,
-                                                                        event.target.value,
-                                                                    )
-                                                                }
-                                                                className="w-44 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-[#527DA6] focus:ring-2 focus:ring-blue-50"
+                                                        </td>
+
+                                                        <td className="px-6 py-4">
+                                                            {formatDate(
+                                                                appointment.appointment_date,
+                                                            )}
+                                                        </td>
+
+                                                        <td className="px-6 py-4">
+                                                            {formatTime(
+                                                                appointment.appointment_time,
+                                                            )}
+                                                        </td>
+
+                                                        <td className="px-6 py-4">
+                                                            <span
+                                                                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${getStatusStyle(currentStatus)}`}
                                                             >
-                                                                {statusOptions.map((status) => (
-                                                                    <option key={status} value={status}>
-                                                                        {status}
-                                                                    </option>
-                                                                ))}
-                                                            </select>
-                                                        )}
-                                                    </td>
+                                                                {currentStatus}
+                                                            </span>
+                                                        </td>
 
-                                                    <td className="px-6 py-4 text-right">
-                                                        <Link
-                                                            href={`/patients/${appointment.patient_id}`}
-                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#1E4770] transition hover:border-blue-200 hover:bg-blue-50"
-                                                        >
-                                                            Detail
-                                                            <Icon name="arrow" className="h-3.5 w-3.5" />
-                                                        </Link>
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
+                                                        <td className="px-6 py-4">
+                                                            {isPaid ? (
+                                                                <span className="text-xs font-medium text-slate-400">
+                                                                    Status
+                                                                    terkunci
+                                                                </span>
+                                                            ) : statusOptions.length ===
+                                                              0 ? (
+                                                                <span className="text-xs font-medium text-slate-400">
+                                                                    Status final
+                                                                </span>
+                                                            ) : (
+                                                                <select
+                                                                    value={
+                                                                        currentStatus
+                                                                    }
+                                                                    onChange={(
+                                                                        event,
+                                                                    ) =>
+                                                                        updateAppointmentStatus(
+                                                                            appointment.id,
+                                                                            event
+                                                                                .target
+                                                                                .value,
+                                                                        )
+                                                                    }
+                                                                    className="w-44 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition outline-none focus:border-[#527DA6] focus:ring-2 focus:ring-blue-50"
+                                                                >
+                                                                    {statusOptions.map(
+                                                                        (
+                                                                            status,
+                                                                        ) => (
+                                                                            <option
+                                                                                key={
+                                                                                    status
+                                                                                }
+                                                                                value={
+                                                                                    status
+                                                                                }
+                                                                            >
+                                                                                {
+                                                                                    status
+                                                                                }
+                                                                            </option>
+                                                                        ),
+                                                                    )}
+                                                                </select>
+                                                            )}
+                                                        </td>
+
+                                                        <td className="px-6 py-4 text-right">
+                                                            <Link
+                                                                href={`/patients/${appointment.patient_id}`}
+                                                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#1E4770] transition hover:border-blue-200 hover:bg-blue-50"
+                                                            >
+                                                                Detail
+                                                                <Icon
+                                                                    name="arrow"
+                                                                    className="h-3.5 w-3.5"
+                                                                />
+                                                            </Link>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            },
+                                        )}
                                     </tbody>
-
                                 </table>
                             </div>
                         ) : (
                             <div className="px-6 py-16 text-center">
                                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                                    <Icon name="clipboard" className="h-7 w-7" />
+                                    <Icon
+                                        name="clipboard"
+                                        className="h-7 w-7"
+                                    />
                                 </div>
 
                                 <h3 className="mt-4 font-bold text-slate-800">
@@ -1020,7 +1160,7 @@ export default function Dashboard({
 
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                                <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-amber-50" />
+                                <div className="absolute -top-8 -right-8 h-32 w-32 rounded-full bg-amber-50" />
 
                                 <div className="relative flex items-center gap-3">
                                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
@@ -1028,7 +1168,9 @@ export default function Dashboard({
                                     </div>
 
                                     <div>
-                                        <h3 className="font-bold text-[#173653]">Sesi Pertama</h3>
+                                        <h3 className="font-bold text-[#173653]">
+                                            Sesi Pertama
+                                        </h3>
                                         <p className="mt-0.5 text-xs text-slate-500">
                                             Senin – Minggu
                                         </p>
@@ -1050,7 +1192,7 @@ export default function Dashboard({
                             </div>
 
                             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                                <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-indigo-50" />
+                                <div className="absolute -top-8 -right-8 h-32 w-32 rounded-full bg-indigo-50" />
 
                                 <div className="relative flex items-center gap-3">
                                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
@@ -1058,7 +1200,9 @@ export default function Dashboard({
                                     </div>
 
                                     <div>
-                                        <h3 className="font-bold text-[#173653]">Sesi Kedua</h3>
+                                        <h3 className="font-bold text-[#173653]">
+                                            Sesi Kedua
+                                        </h3>
                                         <p className="mt-0.5 text-xs text-slate-500">
                                             Senin – Minggu
                                         </p>
@@ -1083,7 +1227,8 @@ export default function Dashboard({
 
                     {/* Footer */}
                     <footer className="border-t border-slate-200 py-5 text-center text-xs text-slate-400">
-                        © {new Date().getFullYear()} Terapi Ori. Sistem Informasi Klinik.
+                        © {new Date().getFullYear()} Terapi Ori. Sistem
+                        Informasi Klinik.
                     </footer>
                 </main>
             </div>

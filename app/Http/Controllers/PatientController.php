@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Appointment;
 use App\Models\Patient;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
@@ -76,10 +78,39 @@ class PatientController extends Controller
         );
     }
 
-    // Menyinkronkan nomor antrean pasien dengan pertemuan terbarunya.
+    // Menjalankan proses dengan lock per tanggal yang kompatibel dengan MySQL maupun SQLite.
+    private function withDateLock(string $appointmentDate, callable $callback): void
+    {
+        $lockName = 'terapi_ori_' . str_replace('-', '', Carbon::parse($appointmentDate)->toDateString());
+
+        try {
+            Cache::lock($lockName, 10)->block(10, function () use ($callback): void {
+                DB::transaction($callback);
+            });
+        } catch (LockTimeoutException) {
+            throw ValidationException::withMessages([
+                'appointment_time' => 'Sistem sedang memproses jadwal. Silakan coba kembali.',
+            ]);
+        }
+    }
+
+    // Memastikan jam yang dipilih pada hari ini belum terlewat.
+    private function ensureTimeNotPassed(string $appointmentDate, string $appointmentTime): void
+    {
+        $selectedDateTime = Carbon::parse("{$appointmentDate} {$appointmentTime}");
+
+        if ($selectedDateTime->isPast()) {
+            throw ValidationException::withMessages([
+                'appointment_time' => 'Waktu pertemuan yang dipilih sudah terlewat.',
+            ]);
+        }
+    }
+
+    // Menyinkronkan nomor antrean pasien dengan pertemuan aktif terbarunya.
     private function syncPatientQueueNumber(int $patientId): void
     {
         $latestAppointment = Appointment::where('patient_id', $patientId)
+            ->where('status', '!=', 'Dibatalkan')
             ->orderByDesc('appointment_date')
             ->orderByDesc('appointment_time')
             ->first();
@@ -115,84 +146,81 @@ class PatientController extends Controller
             ]);
         }
 
-        $lockName = 'terapi_ori_' . str_replace(
-            '-',
-            '',
-            $validated['appointment_date']
+        $this->ensureTimeNotPassed(
+            $validated['appointment_date'],
+            $validated['appointment_time']
         );
 
-        $lockResult = DB::selectOne(
-            'SELECT GET_LOCK(?, 10) AS lock_status',
-            [$lockName]
-        );
+        $this->withDateLock($validated['appointment_date'], function () use ($validated, $request): void {
+            $patient = $request->user()
+                ->patient()
+                ->lockForUpdate()
+                ->first();
 
-        if ((int) ($lockResult->lock_status ?? 0) !== 1) {
-            throw ValidationException::withMessages([
-                'appointment_time' =>
-                    'Sistem sedang memproses pendaftaran. Silakan coba kembali.',
-            ]);
-        }
+            if (!$patient) {
+                throw ValidationException::withMessages([
+                    'appointment_date' =>
+                        'Profil pasien belum tersedia. Silakan hubungi admin.',
+                ]);
+            }
 
-        try {
-            DB::transaction(function () use ($validated, $request) {
-                $patient = $request->user()
-                    ->patient()
-                    ->lockForUpdate()
-                    ->first();
+            $hasActiveToday = Appointment::where('patient_id', $patient->id)
+                ->whereDate('appointment_date', $validated['appointment_date'])
+                ->whereIn('status', ['Menunggu', 'Sedang Dilayani'])
+                ->exists();
 
-                if (!$patient) {
-                    throw ValidationException::withMessages([
-                        'appointment_date' =>
-                            'Profil pasien belum tersedia. Silakan hubungi admin.',
-                    ]);
-                }
+            if ($hasActiveToday) {
+                throw ValidationException::withMessages([
+                    'appointment_date' =>
+                        'Anda sudah memiliki jadwal aktif pada tanggal tersebut.',
+                ]);
+            }
 
-                $alreadyBooked = Appointment::where(
-                    'appointment_date',
-                    $validated['appointment_date']
+            $alreadyBooked = Appointment::whereDate(
+                'appointment_date',
+                $validated['appointment_date']
+            )
+                ->where(
+                    'appointment_time',
+                    $validated['appointment_time']
                 )
-                    ->where(
-                        'appointment_time',
-                        $validated['appointment_time']
-                    )
-                    ->where('status', '!=', 'Dibatalkan')
-                    ->exists();
+                ->where('status', '!=', 'Dibatalkan')
+                ->exists();
 
-                if ($alreadyBooked) {
-                    throw ValidationException::withMessages([
-                        'appointment_time' =>
-                            'Jadwal tersebut sudah dipesan. Silakan pilih waktu lain.',
-                    ]);
-                }
-
-                $queueNumber = $this->generateQueueNumber(
-                    $validated['appointment_date']
-                );
-
-                $patient->update([
-                    'complaint' => $validated['complaint'] ?? null,
-                    'appointment_date' => $validated['appointment_date'],
-                    'appointment_time' => $validated['appointment_time'],
-                    'queue_number' => $queueNumber,
-                    'status' => 'Menunggu',
+            if ($alreadyBooked) {
+                throw ValidationException::withMessages([
+                    'appointment_time' =>
+                        'Jadwal tersebut sudah dipesan. Silakan pilih waktu lain.',
                 ]);
+            }
 
-                Appointment::create([
-                    'patient_id' => $patient->id,
-                    'appointment_date' => $validated['appointment_date'],
-                    'appointment_time' => $validated['appointment_time'],
-                    'queue_number' => $queueNumber,
-                    'status' => 'Menunggu',
-                ]);
-
-                $this->syncPatientQueueNumber($patient->id);
-            });
-        } finally {
-            DB::selectOne(
-                'SELECT RELEASE_LOCK(?) AS lock_status',
-                [$lockName]
+            $queueNumber = $this->generateQueueNumber(
+                $validated['appointment_date']
             );
-        }
+
+            $patient->update([
+                'complaint' => $validated['complaint'] ?? null,
+                'appointment_date' => $validated['appointment_date'],
+                'appointment_time' => $validated['appointment_time'],
+                'queue_number' => $queueNumber,
+                'status' => 'Menunggu',
+            ]);
+
+            Appointment::create([
+                'patient_id' => $patient->id,
+                'appointment_date' => $validated['appointment_date'],
+                'appointment_time' => $validated['appointment_time'],
+                'queue_number' => $queueNumber,
+                'status' => 'Menunggu',
+            ]);
+
+            $this->syncPatientQueueNumber($patient->id);
+        });
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Pendaftaran berhasil! Jadwal kunjungan dan nomor antrean sudah tersimpan.',
+        ]);
 
         return redirect('/pendaftaran')->with(
             'success',
@@ -226,64 +254,49 @@ class PatientController extends Controller
             ]);
         }
 
-        $lockName = 'terapi_ori_' . str_replace(
-            '-',
-            '',
-            $validated['appointment_date']
+        $this->ensureTimeNotPassed(
+            $validated['appointment_date'],
+            $validated['appointment_time']
         );
 
-        $lockResult = DB::selectOne(
-            'SELECT GET_LOCK(?, 10) AS lock_status',
-            [$lockName]
-        );
-
-        if ((int) ($lockResult->lock_status ?? 0) !== 1) {
-            throw ValidationException::withMessages([
-                'appointment_time' =>
-                    'Sistem sedang memproses jadwal. Silakan coba kembali.',
-            ]);
-        }
-
-        try {
-            DB::transaction(function () use ($validated, $patient) {
-                $alreadyBooked = Appointment::where(
-                    'appointment_date',
-                    $validated['appointment_date']
+        $this->withDateLock($validated['appointment_date'], function () use ($validated, $patient): void {
+            $alreadyBooked = Appointment::whereDate(
+                'appointment_date',
+                $validated['appointment_date']
+            )
+                ->where(
+                    'appointment_time',
+                    $validated['appointment_time']
                 )
-                    ->where(
-                        'appointment_time',
-                        $validated['appointment_time']
-                    )
-                    ->where('status', '!=', 'Dibatalkan')
-                    ->exists();
+                ->where('status', '!=', 'Dibatalkan')
+                ->exists();
 
-                if ($alreadyBooked) {
-                    throw ValidationException::withMessages([
-                        'appointment_time' =>
-                            'Jadwal tersebut sudah dipesan. Silakan pilih waktu lain.',
-                    ]);
-                }
-
-                $queueNumber = $this->generateQueueNumber(
-                    $validated['appointment_date']
-                );
-
-                Appointment::create([
-                    'patient_id' => $patient->id,
-                    'appointment_date' => $validated['appointment_date'],
-                    'appointment_time' => $validated['appointment_time'],
-                    'queue_number' => $queueNumber,
-                    'status' => 'Menunggu',
+            if ($alreadyBooked) {
+                throw ValidationException::withMessages([
+                    'appointment_time' =>
+                        'Jadwal tersebut sudah dipesan. Silakan pilih waktu lain.',
                 ]);
+            }
 
-                $this->syncPatientQueueNumber($patient->id);
-            });
-        } finally {
-            DB::selectOne(
-                'SELECT RELEASE_LOCK(?) AS lock_status',
-                [$lockName]
+            $queueNumber = $this->generateQueueNumber(
+                $validated['appointment_date']
             );
-        }
+
+            Appointment::create([
+                'patient_id' => $patient->id,
+                'appointment_date' => $validated['appointment_date'],
+                'appointment_time' => $validated['appointment_time'],
+                'queue_number' => $queueNumber,
+                'status' => 'Menunggu',
+            ]);
+
+            $this->syncPatientQueueNumber($patient->id);
+        });
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Pertemuan baru berhasil ditambahkan ke riwayat pasien.',
+        ]);
 
         return redirect()->back()->with(
             'success',
@@ -319,109 +332,94 @@ class PatientController extends Controller
             ]);
         }
 
-        $lockName = 'terapi_ori_' . str_replace(
-            '-',
-            '',
-            $validated['appointment_date']
+        $this->ensureTimeNotPassed(
+            $validated['appointment_date'],
+            $validated['appointment_time']
         );
 
-        $lockResult = DB::selectOne(
-            'SELECT GET_LOCK(?, 10) AS lock_status',
-            [$lockName]
-        );
+        $this->withDateLock($validated['appointment_date'], function () use ($validated, $appointment): void {
+            $lockedAppointment = Appointment::whereKey($appointment->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ((int) ($lockResult->lock_status ?? 0) !== 1) {
-            throw ValidationException::withMessages([
-                'appointment_time' =>
-                    'Sistem sedang memproses jadwal. Silakan coba kembali.',
-            ]);
-        }
-
-        try {
-            DB::transaction(function () use ($validated, $appointment) {
-                $lockedAppointment = Appointment::whereKey($appointment->id)
-                    ->lockForUpdate()
-                    ->firstOrFail();
-
-                if ($lockedAppointment->payment()->exists()) {
-                    throw ValidationException::withMessages([
-                        'appointment_date' =>
-                            'Pertemuan yang sudah dibayar tidak dapat dijadwalkan ulang.',
-                    ]);
-                }
-
-                if (!in_array(
-                    $lockedAppointment->status,
-                    ['Menunggu', 'Tidak Hadir'],
-                    true
-                )) {
-                    throw ValidationException::withMessages([
-                        'appointment_date' =>
-                            'Hanya pertemuan berstatus Menunggu atau Tidak Hadir yang dapat dijadwalkan ulang.',
-                    ]);
-                }
-
-                $alreadyBooked = Appointment::where(
-                    'appointment_date',
-                    $validated['appointment_date']
-                )
-                    ->where(
-                        'appointment_time',
-                        $validated['appointment_time']
-                    )
-                    ->where('id', '!=', $lockedAppointment->id)
-                    ->where('status', '!=', 'Dibatalkan')
-                    ->exists();
-
-                if ($alreadyBooked) {
-                    throw ValidationException::withMessages([
-                        'appointment_time' =>
-                            'Jadwal tersebut sudah dipesan. Silakan pilih waktu lain.',
-                    ]);
-                }
-
-                $oldDate = Carbon::parse(
-                    $lockedAppointment->appointment_date
-                )->toDateString();
-
-                $newDate = Carbon::parse(
-                    $validated['appointment_date']
-                )->toDateString();
-
-                $expectedPrefix = 'TO-' . Carbon::parse($newDate)->format('dmy') . '-';
-
-                if (
-                    $oldDate === $newDate &&
-                    str_starts_with(
-                        (string) $lockedAppointment->queue_number,
-                        $expectedPrefix
-                    )
-                ) {
-                    $queueNumber = $lockedAppointment->queue_number;
-                } else {
-                    $queueNumber = $this->generateQueueNumber(
-                        $newDate,
-                        $lockedAppointment->id
-                    );
-                }
-
-                $lockedAppointment->update([
-                    'appointment_date' => $validated['appointment_date'],
-                    'appointment_time' => $validated['appointment_time'],
-                    'queue_number' => $queueNumber,
-                    'status' => 'Menunggu',
+            if ($lockedAppointment->payment()->exists()) {
+                throw ValidationException::withMessages([
+                    'appointment_date' =>
+                        'Pertemuan yang sudah dibayar tidak dapat dijadwalkan ulang.',
                 ]);
+            }
 
-                $this->syncPatientQueueNumber(
-                    $lockedAppointment->patient_id
+            if (!in_array(
+                $lockedAppointment->status,
+                ['Menunggu', 'Tidak Hadir'],
+                true
+            )) {
+                throw ValidationException::withMessages([
+                    'appointment_date' =>
+                        'Hanya pertemuan berstatus Menunggu atau Tidak Hadir yang dapat dijadwalkan ulang.',
+                ]);
+            }
+
+            $alreadyBooked = Appointment::whereDate(
+                'appointment_date',
+                $validated['appointment_date']
+            )
+                ->where(
+                    'appointment_time',
+                    $validated['appointment_time']
+                )
+                ->where('id', '!=', $lockedAppointment->id)
+                ->where('status', '!=', 'Dibatalkan')
+                ->exists();
+
+            if ($alreadyBooked) {
+                throw ValidationException::withMessages([
+                    'appointment_time' =>
+                        'Jadwal tersebut sudah dipesan. Silakan pilih waktu lain.',
+                ]);
+            }
+
+            $oldDate = Carbon::parse(
+                $lockedAppointment->appointment_date
+            )->toDateString();
+
+            $newDate = Carbon::parse(
+                $validated['appointment_date']
+            )->toDateString();
+
+            $expectedPrefix = 'TO-' . Carbon::parse($newDate)->format('dmy') . '-';
+
+            if (
+                $oldDate === $newDate &&
+                str_starts_with(
+                    (string) $lockedAppointment->queue_number,
+                    $expectedPrefix
+                )
+            ) {
+                $queueNumber = $lockedAppointment->queue_number;
+            } else {
+                $queueNumber = $this->generateQueueNumber(
+                    $newDate,
+                    $lockedAppointment->id
                 );
-            });
-        } finally {
-            DB::selectOne(
-                'SELECT RELEASE_LOCK(?) AS lock_status',
-                [$lockName]
+            }
+
+            $lockedAppointment->update([
+                'appointment_date' => $validated['appointment_date'],
+                'appointment_time' => $validated['appointment_time'],
+                'queue_number' => $queueNumber,
+                'status' => 'Menunggu',
+            ]);
+
+            $this->syncPatientQueueNumber(
+                $lockedAppointment->patient_id
             );
-        }
+        });
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Jadwal pertemuan berhasil diubah.',
+        ]);
 
         return redirect()->back()->with(
             'success',
@@ -550,6 +548,11 @@ class PatientController extends Controller
             ]);
         }
 
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Status pertemuan berhasil diperbarui.',
+        ]);
+
         return redirect()->back()->with(
             'success',
             'Status pertemuan berhasil diperbarui.'
@@ -565,7 +568,7 @@ class PatientController extends Controller
 
         $allTimes = $this->availableSchedule();
 
-        $bookedTimes = Appointment::where(
+        $bookedTimes = Appointment::whereDate(
             'appointment_date',
             $validated['date']
         )
@@ -576,8 +579,15 @@ class PatientController extends Controller
             })
             ->toArray();
 
+        $selectedDate = Carbon::parse($validated['date'])->toDateString();
+        $isToday = $selectedDate === now()->toDateString();
+        $currentTime = now()->format('H:i');
+
         $availableTimes = array_values(
-            array_diff($allTimes, $bookedTimes)
+            array_filter(
+                array_diff($allTimes, $bookedTimes),
+                fn (string $time) => !$isToday || $time > $currentTime
+            )
         );
 
         return response()->json([

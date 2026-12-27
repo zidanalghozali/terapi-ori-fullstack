@@ -5,7 +5,6 @@ import {
     ChevronRight,
     UserRound,
 } from 'lucide-react';
-import AppLayout from '@/layouts/app-layout';
 import { dashboard } from '@/routes';
 
 interface Appointment {
@@ -65,10 +64,7 @@ function getStatusStyle(status: string) {
     }
 }
 
-export default function AppointmentCalendar({
-    month,
-    appointments,
-}: Props) {
+export default function AppointmentCalendar({ month, appointments }: Props) {
     const [year, monthNumber] = month.split('-').map(Number);
 
     const firstDay = new Date(year, monthNumber - 1, 1);
@@ -125,21 +121,18 @@ export default function AppointmentCalendar({
     }
 
     const statusCounts = {
-        Menunggu: appointments.filter(
-            (item) => item.status === 'Menunggu',
-        ).length,
+        Menunggu: appointments.filter((item) => item.status === 'Menunggu')
+            .length,
         'Sedang Dilayani': appointments.filter(
             (item) => item.status === 'Sedang Dilayani',
         ).length,
-        Selesai: appointments.filter(
-            (item) => item.status === 'Selesai',
-        ).length,
+        Selesai: appointments.filter((item) => item.status === 'Selesai')
+            .length,
         'Tidak Hadir': appointments.filter(
             (item) => item.status === 'Tidak Hadir',
         ).length,
-        Dibatalkan: appointments.filter(
-            (item) => item.status === 'Dibatalkan',
-        ).length,
+        Dibatalkan: appointments.filter((item) => item.status === 'Dibatalkan')
+            .length,
     };
 
     return (
@@ -258,7 +251,7 @@ export default function AppointmentCalendar({
                                 return (
                                     <div
                                         key={`empty-${index}`}
-                                        className="min-h-20 border-b border-r border-slate-100 bg-slate-50/50 p-1 sm:min-h-28 sm:p-2"
+                                        className="min-h-20 border-r border-b border-slate-100 bg-slate-50/50 p-1 sm:min-h-28 sm:p-2"
                                     />
                                 );
                             }
@@ -276,7 +269,7 @@ export default function AppointmentCalendar({
                             return (
                                 <div
                                     key={dateKey}
-                                    className={`min-h-20 border-b border-r border-slate-100 p-1 sm:min-h-28 sm:p-2 ${
+                                    className={`min-h-20 border-r border-b border-slate-100 p-1 sm:min-h-28 sm:p-2 ${
                                         isToday ? 'bg-blue-50/60' : ''
                                     }`}
                                 >
@@ -303,12 +296,18 @@ export default function AppointmentCalendar({
                                                     )}`}
                                                 >
                                                     <span className="block truncate">
-                                                        {appointment.appointment_time.slice(0, 5)}
+                                                        {appointment.appointment_time.slice(
+                                                            0,
+                                                            5,
+                                                        )}
                                                         {' · '}
-                                                        {appointment.queue_number ?? '-'}
+                                                        {appointment.queue_number ??
+                                                            '-'}
                                                     </span>
                                                     <span className="block truncate">
-                                                        {appointment.patient_name}
+                                                        {
+                                                            appointment.patient_name
+                                                        }
                                                     </span>
                                                 </Link>
                                             ))}
@@ -347,9 +346,7 @@ export default function AppointmentCalendar({
                                 <span
                                     className={`size-3 rounded-full ${color}`}
                                 />
-                                <span className="text-slate-600">
-                                    {status}
-                                </span>
+                                <span className="text-slate-600">{status}</span>
                             </div>
                         ))}
                     </div>
@@ -379,11 +376,15 @@ export default function AppointmentCalendar({
                                             {appointment.patient_name}
                                         </p>
                                         <p className="mt-1 text-xs text-slate-500">
-                                            Antrean {appointment.queue_number ?? '-'}
+                                            Antrean{' '}
+                                            {appointment.queue_number ?? '-'}
                                             {' · '}
                                             {appointment.appointment_date}
                                             {' · '}
-                                            {appointment.appointment_time.slice(0, 5)}
+                                            {appointment.appointment_time.slice(
+                                                0,
+                                                5,
+                                            )}
                                         </p>
                                     </div>
 

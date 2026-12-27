@@ -1,10 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
-import {
-    UserRound,
-    ShieldCheck,
-    ContactRound,
-    Save,
-} from 'lucide-react';
+import { UserRound, ShieldCheck, ContactRound, Save } from 'lucide-react';
 import InputError from '@/components/input-error';
 
 interface Props {
@@ -23,8 +18,7 @@ interface Props {
 const inputClass =
     'w-full min-h-11 rounded-xl border border-slate-200 bg-[#F8FAFD] px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#7895B2] focus:bg-white focus:ring-2 focus:ring-blue-100';
 
-const labelClass =
-    'mb-2 block text-sm font-semibold text-slate-600';
+const labelClass = 'mb-2 block text-sm font-semibold text-slate-600';
 
 export default function PatientProfile({ user, patient }: Props) {
     return (
@@ -33,7 +27,6 @@ export default function PatientProfile({ user, patient }: Props) {
 
             <div className="min-h-screen bg-[#F5F7FB] text-slate-800">
                 <main className="mx-auto max-w-[1600px] space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-
                     {/* HEADER */}
                     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
                         <p className="mb-5 text-sm font-medium text-slate-400">
@@ -73,7 +66,8 @@ export default function PatientProfile({ user, patient }: Props) {
                                     Informasi Profil
                                 </h2>
                                 <p className="mt-1 text-xs text-slate-500">
-                                    Pastikan informasi Anda selalu benar dan terbaru.
+                                    Pastikan informasi Anda selalu benar dan
+                                    terbaru.
                                 </p>
                             </div>
                         </div>
@@ -98,14 +92,18 @@ export default function PatientProfile({ user, patient }: Props) {
                                                     Informasi Akun
                                                 </h3>
                                                 <p className="text-xs text-slate-500">
-                                                    Informasi untuk masuk ke akun Anda.
+                                                    Informasi untuk masuk ke
+                                                    akun Anda.
                                                 </p>
                                             </div>
                                         </div>
 
                                         <div className="grid gap-5 sm:grid-cols-2">
                                             <div>
-                                                <label htmlFor="name" className={labelClass}>
+                                                <label
+                                                    htmlFor="name"
+                                                    className={labelClass}
+                                                >
                                                     Nama Lengkap
                                                 </label>
                                                 <input
@@ -118,11 +116,16 @@ export default function PatientProfile({ user, patient }: Props) {
                                                     maxLength={255}
                                                     className={inputClass}
                                                 />
-                                                <InputError message={errors.name} />
+                                                <InputError
+                                                    message={errors.name}
+                                                />
                                             </div>
 
                                             <div>
-                                                <label htmlFor="email" className={labelClass}>
+                                                <label
+                                                    htmlFor="email"
+                                                    className={labelClass}
+                                                >
                                                     Email
                                                 </label>
                                                 <input
@@ -135,7 +138,9 @@ export default function PatientProfile({ user, patient }: Props) {
                                                     maxLength={255}
                                                     className={inputClass}
                                                 />
-                                                <InputError message={errors.email} />
+                                                <InputError
+                                                    message={errors.email}
+                                                />
                                             </div>
                                         </div>
                                     </section>
@@ -152,37 +157,50 @@ export default function PatientProfile({ user, patient }: Props) {
                                                     Data Pribadi
                                                 </h3>
                                                 <p className="text-xs text-slate-500">
-                                                    Informasi identitas dan kontak Anda.
+                                                    Informasi identitas dan
+                                                    kontak Anda.
                                                 </p>
                                             </div>
                                         </div>
 
                                         <div className="grid gap-5 sm:grid-cols-2">
                                             <div>
-                                                <label htmlFor="whatsapp" className={labelClass}>
+                                                <label
+                                                    htmlFor="whatsapp"
+                                                    className={labelClass}
+                                                >
                                                     Nomor WhatsApp
                                                 </label>
                                                 <input
                                                     id="whatsapp"
                                                     name="whatsapp"
                                                     type="tel"
-                                                    defaultValue={patient.whatsapp}
+                                                    defaultValue={
+                                                        patient.whatsapp
+                                                    }
                                                     placeholder="Contoh: 081234567890"
                                                     autoComplete="tel"
                                                     required
                                                     className={inputClass}
                                                 />
-                                                <InputError message={errors.whatsapp} />
+                                                <InputError
+                                                    message={errors.whatsapp}
+                                                />
                                             </div>
 
                                             <div>
-                                                <label htmlFor="gender" className={labelClass}>
+                                                <label
+                                                    htmlFor="gender"
+                                                    className={labelClass}
+                                                >
                                                     Jenis Kelamin
                                                 </label>
                                                 <select
                                                     id="gender"
                                                     name="gender"
-                                                    defaultValue={patient.gender}
+                                                    defaultValue={
+                                                        patient.gender
+                                                    }
                                                     required
                                                     className={`${inputClass} cursor-pointer`}
                                                 >
@@ -193,38 +211,54 @@ export default function PatientProfile({ user, patient }: Props) {
                                                         Perempuan
                                                     </option>
                                                 </select>
-                                                <InputError message={errors.gender} />
+                                                <InputError
+                                                    message={errors.gender}
+                                                />
                                             </div>
 
                                             <div className="sm:col-span-2">
-                                                <label htmlFor="birth_date" className={labelClass}>
+                                                <label
+                                                    htmlFor="birth_date"
+                                                    className={labelClass}
+                                                >
                                                     Tanggal Lahir
                                                 </label>
                                                 <input
                                                     id="birth_date"
                                                     name="birth_date"
                                                     type="date"
-                                                    defaultValue={patient.birth_date}
+                                                    defaultValue={
+                                                        patient.birth_date
+                                                    }
                                                     required
                                                     className={inputClass}
                                                 />
-                                                <InputError message={errors.birth_date} />
+                                                <InputError
+                                                    message={errors.birth_date}
+                                                />
                                             </div>
 
                                             <div className="sm:col-span-2">
-                                                <label htmlFor="address" className={labelClass}>
+                                                <label
+                                                    htmlFor="address"
+                                                    className={labelClass}
+                                                >
                                                     Alamat Lengkap
                                                 </label>
                                                 <textarea
                                                     id="address"
                                                     name="address"
-                                                    defaultValue={patient.address}
+                                                    defaultValue={
+                                                        patient.address
+                                                    }
                                                     placeholder="Masukkan alamat lengkap Anda"
                                                     rows={4}
                                                     required
                                                     className={`${inputClass} min-h-28 resize-y`}
                                                 />
-                                                <InputError message={errors.address} />
+                                                <InputError
+                                                    message={errors.address}
+                                                />
                                             </div>
                                         </div>
                                     </section>
@@ -232,13 +266,14 @@ export default function PatientProfile({ user, patient }: Props) {
                                     {/* TOMBOL SIMPAN */}
                                     <div className="flex flex-col gap-4 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
                                         <p className="text-xs leading-relaxed text-slate-500">
-                                            Pastikan informasi sudah benar sebelum menyimpan.
+                                            Pastikan informasi sudah benar
+                                            sebelum menyimpan.
                                         </p>
 
                                         <button
                                             type="submit"
                                             disabled={processing}
-                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#173653] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#234D75] focus:outline-none focus:ring-2 focus:ring-[#173653]/20 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#173653] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#234D75] focus:ring-2 focus:ring-[#173653]/20 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                                         >
                                             <Save size={17} />
                                             {processing
@@ -262,15 +297,16 @@ export default function PatientProfile({ user, patient }: Props) {
                                 Keamanan Informasi
                             </p>
                             <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                                Informasi profil digunakan untuk kebutuhan administrasi
-                                dan pelayanan Terapi Ori. Pastikan informasi kontak
-                                Anda selalu aktif.
+                                Informasi profil digunakan untuk kebutuhan
+                                administrasi dan pelayanan Terapi Ori. Pastikan
+                                informasi kontak Anda selalu aktif.
                             </p>
                         </div>
                     </section>
 
                     <footer className="border-t border-slate-200 py-5 text-center text-xs text-slate-400">
-                        © {new Date().getFullYear()} Terapi Ori. Sistem Informasi Klinik.
+                        © {new Date().getFullYear()} Terapi Ori. Sistem
+                        Informasi Klinik.
                     </footer>
                 </main>
             </div>

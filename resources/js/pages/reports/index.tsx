@@ -69,11 +69,10 @@ export default function ReportIndex({
 
             <div className="min-h-screen bg-slate-100 px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-7xl">
-
                     {/* Header */}
                     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
                         <div>
-                            <p className="text-sm font-bold uppercase tracking-wider text-[#1E3A5F]">
+                            <p className="text-sm font-bold tracking-wider text-[#1E3A5F] uppercase">
                                 Terapi Ori
                             </p>
 
@@ -116,7 +115,10 @@ export default function ReportIndex({
                         </p>
 
                         <p className="mt-1 text-sm text-black">
-                            Periode: {startDate ? formatDate(startDate) : 'Semua tanggal'}
+                            Periode:{' '}
+                            {startDate
+                                ? formatDate(startDate)
+                                : 'Semua tanggal'}
                             {' - '}
                             {endDate ? formatDate(endDate) : 'Semua tanggal'}
                         </p>
@@ -137,8 +139,10 @@ export default function ReportIndex({
                                 <input
                                     type="date"
                                     value={startDate}
-                                    onChange={(e) => setStartDate(e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/15"
+                                    onChange={(e) =>
+                                        setStartDate(e.target.value)
+                                    }
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 transition outline-none focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/15"
                                 />
                             </div>
 
@@ -152,7 +156,7 @@ export default function ReportIndex({
                                     value={endDate}
                                     min={startDate || undefined}
                                     onChange={(e) => setEndDate(e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/15"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 transition outline-none focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/15"
                                 />
                             </div>
 
@@ -187,7 +191,8 @@ export default function ReportIndex({
                         </p>
 
                         <p className="mt-1 text-sm text-slate-600">
-                            Jumlah seluruh kunjungan sesuai periode yang dipilih.
+                            Jumlah seluruh kunjungan sesuai periode yang
+                            dipilih.
                         </p>
                     </div>
 
@@ -199,17 +204,22 @@ export default function ReportIndex({
                             </h2>
 
                             <p className="mt-1 text-sm text-slate-600">
-                                Daftar seluruh pasien berdasarkan filter yang dipilih.
+                                Daftar seluruh pasien berdasarkan filter yang
+                                dipilih.
                             </p>
                         </div>
 
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[850px] text-left text-sm text-slate-800">
-                                <thead className="bg-slate-100 text-xs uppercase text-slate-700">
+                                <thead className="bg-slate-100 text-xs text-slate-700 uppercase">
                                     <tr>
                                         <th className="px-5 py-4">No.</th>
-                                        <th className="px-5 py-4">Nomor Antrean</th>
-                                        <th className="px-5 py-4">Nama Pasien</th>
+                                        <th className="px-5 py-4">
+                                            Nomor Antrean
+                                        </th>
+                                        <th className="px-5 py-4">
+                                            Nama Pasien
+                                        </th>
                                         <th className="px-5 py-4">WhatsApp</th>
                                         <th className="px-5 py-4">Tanggal</th>
                                         <th className="px-5 py-4">Jam</th>
@@ -229,7 +239,8 @@ export default function ReportIndex({
                                                 </td>
 
                                                 <td className="px-5 py-4 font-bold text-[#1E3A5F]">
-                                                    {patient.queue_number ?? '-'}
+                                                    {patient.queue_number ??
+                                                        '-'}
                                                 </td>
 
                                                 <td className="px-5 py-4 font-semibold text-slate-900">
@@ -241,11 +252,16 @@ export default function ReportIndex({
                                                 </td>
 
                                                 <td className="px-5 py-4 text-slate-700">
-                                                    {formatDate(patient.appointment_date)}
+                                                    {formatDate(
+                                                        patient.appointment_date,
+                                                    )}
                                                 </td>
 
                                                 <td className="px-5 py-4 text-slate-700">
-                                                    {patient.appointment_time?.slice(0, 5) ?? '-'}
+                                                    {patient.appointment_time?.slice(
+                                                        0,
+                                                        5,
+                                                    ) ?? '-'}
                                                 </td>
 
                                                 <td className="px-5 py-4">
@@ -261,7 +277,8 @@ export default function ReportIndex({
                                                 colSpan={7}
                                                 className="bg-white px-5 py-12 text-center text-slate-600"
                                             >
-                                                Belum ada data pendaftaran pasien pada periode ini.
+                                                Belum ada data pendaftaran
+                                                pasien pada periode ini.
                                             </td>
                                         </tr>
                                     )}
@@ -275,15 +292,13 @@ export default function ReportIndex({
                     </div>
 
                     {/* Print Footer */}
-                    <div className="mt-4 hidden text-right text-sm text-black print:block print-footer">
+                    <div className="print-footer mt-4 hidden text-right text-sm text-black print:block">
                         <p>
-                            Dicetak pada: {new Date().toLocaleDateString('id-ID')}
+                            Dicetak pada:{' '}
+                            {new Date().toLocaleDateString('id-ID')}
                         </p>
-                        <p className="mt-2 font-bold">
-                            Admin Terapi Ori
-                        </p>
+                        <p className="mt-2 font-bold">Admin Terapi Ori</p>
                     </div>
-
                 </div>
             </div>
 

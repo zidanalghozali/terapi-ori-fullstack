@@ -1,5 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
 import {
+    MidtransPaymentBox,
+    PatientPaymentAction,
+} from '@/components/midtrans-payment-box';
+import {
     CalendarDays,
     CalendarPlus,
     CheckCircle2,
@@ -25,6 +29,11 @@ interface Payment {
     method: string;
     status: string;
     paid_at: string | null;
+    qr_code_url?: string | null;
+    payment_url?: string | null;
+    va_bank?: string | null;
+    va_number?: string | null;
+    midtrans_order_id?: string | null;
 }
 
 interface Appointment {
@@ -94,10 +103,7 @@ function statusStyle(status: string) {
     }
 }
 
-export default function PatientDashboard({
-    patient,
-    appointments,
-}: Props) {
+export default function PatientDashboard({ patient, appointments }: Props) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -130,7 +136,8 @@ export default function PatientDashboard({
         });
 
     const unpaidAppointments = completedAppointments.filter(
-        (appointment) => !appointment.payment,
+        (appointment) =>
+            !appointment.payment || appointment.payment.status !== 'Lunas',
     );
 
     const recentAppointments = appointments.slice(0, 3);
@@ -181,11 +188,10 @@ export default function PatientDashboard({
 
             <div className="min-h-screen bg-[#F5F7FB] text-slate-800">
                 <main className="mx-auto max-w-[1600px] space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-
                     {/* Header */}
                     <section className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                         <div>
-                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#527092]">
+                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-[#527092] uppercase">
                                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                                 Sistem Informasi Terapi Ori
                             </div>
@@ -195,7 +201,8 @@ export default function PatientDashboard({
                             </h1>
 
                             <p className="mt-2 text-sm text-slate-500">
-                                Selamat datang, {patient.name}. Pantau jadwal dan informasi kunjungan terapi Anda.
+                                Selamat datang, {patient.name}. Pantau jadwal
+                                dan informasi kunjungan terapi Anda.
                             </p>
                         </div>
 
@@ -206,7 +213,7 @@ export default function PatientDashboard({
                                 </div>
 
                                 <div>
-                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                    <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
                                         Hari ini
                                     </p>
                                     <p className="mt-0.5 text-sm font-semibold text-slate-800">
@@ -217,7 +224,7 @@ export default function PatientDashboard({
 
                             <Link
                                 href="/pendaftaran"
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#173653] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#173653]/15 transition hover:-translate-y-0.5 hover:bg-[#234D75] focus:outline-none focus:ring-2 focus:ring-[#173653]/30 focus:ring-offset-2"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#173653] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#173653]/15 transition hover:-translate-y-0.5 hover:bg-[#234D75] focus:ring-2 focus:ring-[#173653]/30 focus:ring-offset-2 focus:outline-none"
                             >
                                 <CalendarPlus size={17} />
                                 Buat Kunjungan Baru
@@ -233,7 +240,8 @@ export default function PatientDashboard({
                                 Ringkasan Kunjungan
                             </h2>
                             <p className="mt-1 text-sm text-slate-500">
-                                Informasi aktivitas dan perkembangan kunjungan Anda.
+                                Informasi aktivitas dan perkembangan kunjungan
+                                Anda.
                             </p>
                         </div>
 
@@ -244,14 +252,16 @@ export default function PatientDashboard({
                                 return (
                                     <div
                                         key={card.title}
-                                        className={`group rounded-2xl border border-slate-200 border-l-4 ${card.accent} bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-200/60`}
+                                        className={`group rounded-2xl border border-l-4 border-slate-200 ${card.accent} bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-200/60`}
                                     >
                                         <div className="flex items-center justify-between gap-2">
                                             <p className="text-sm font-medium text-slate-500">
                                                 {card.title}
                                             </p>
 
-                                            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${card.color}`}>
+                                            <div
+                                                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${card.color}`}
+                                            >
                                                 <Icon size={21} />
                                             </div>
                                         </div>
@@ -298,31 +308,48 @@ export default function PatientDashboard({
                                 <div className="flex flex-col gap-5 rounded-2xl border border-blue-100 bg-[#F8FAFD] p-5 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="flex items-start gap-4">
                                         <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-[#173653] text-white shadow-sm">
-                                            <span className="text-2xl font-bold leading-none">
-                                                {parseDate(nextAppointment.appointment_date)?.getDate() ?? '—'}
+                                            <span className="text-2xl leading-none font-bold">
+                                                {parseDate(
+                                                    nextAppointment.appointment_date,
+                                                )?.getDate() ?? '—'}
                                             </span>
 
                                             <span className="mt-1 text-[10px] font-semibold uppercase">
-                                                {parseDate(nextAppointment.appointment_date)?.toLocaleDateString('id-ID', { month: 'short' }) ?? ''}
+                                                {parseDate(
+                                                    nextAppointment.appointment_date,
+                                                )?.toLocaleDateString('id-ID', {
+                                                    month: 'short',
+                                                }) ?? ''}
                                             </span>
                                         </div>
 
                                         <div>
                                             <p className="font-bold text-[#173653]">
-                                                {formatDate(nextAppointment.appointment_date)}
+                                                {formatDate(
+                                                    nextAppointment.appointment_date,
+                                                )}
                                             </p>
 
                                             <p className="mt-1 text-sm text-slate-500">
-                                                Pukul {nextAppointment.appointment_time.slice(0, 5)} WIB
+                                                Pukul{' '}
+                                                {nextAppointment.appointment_time.slice(
+                                                    0,
+                                                    5,
+                                                )}{' '}
+                                                WIB
                                             </p>
 
                                             <p className="mt-2 text-sm font-semibold text-[#1E4770]">
-                                                Nomor antrean: {nextAppointment.queue_number ?? '—'}
+                                                Nomor antrean:{' '}
+                                                {nextAppointment.queue_number ??
+                                                    '—'}
                                             </p>
                                         </div>
                                     </div>
 
-                                    <span className={`inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${statusStyle(nextAppointment.status)}`}>
+                                    <span
+                                        className={`inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${statusStyle(nextAppointment.status)}`}
+                                    >
                                         {nextAppointment.status}
                                     </span>
                                 </div>
@@ -337,7 +364,9 @@ export default function PatientDashboard({
                                     </h3>
 
                                     <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500">
-                                        Anda belum memiliki kunjungan yang terjadwal. Silakan buat pendaftaran jika ingin melakukan kunjungan terapi.
+                                        Anda belum memiliki kunjungan yang
+                                        terjadwal. Silakan buat pendaftaran jika
+                                        ingin melakukan kunjungan terapi.
                                     </p>
 
                                     <Link
@@ -395,20 +424,30 @@ export default function PatientDashboard({
 
                                                 <div>
                                                     <p className="font-bold text-[#173653]">
-                                                        {formatDate(appointment.appointment_date)}
+                                                        {formatDate(
+                                                            appointment.appointment_date,
+                                                        )}
                                                     </p>
 
                                                     <p className="mt-1 text-sm text-slate-500">
-                                                        Pukul {appointment.appointment_time.slice(0, 5)}
+                                                        Pukul{' '}
+                                                        {appointment.appointment_time.slice(
+                                                            0,
+                                                            5,
+                                                        )}
                                                     </p>
 
                                                     <p className="mt-1 text-xs font-semibold text-slate-500">
-                                                        Nomor antrean: {appointment.queue_number ?? '—'}
+                                                        Nomor antrean:{' '}
+                                                        {appointment.queue_number ??
+                                                            '—'}
                                                     </p>
                                                 </div>
                                             </div>
 
-                                            <span className={`inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${statusStyle(appointment.status)}`}>
+                                            <span
+                                                className={`inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${statusStyle(appointment.status)}`}
+                                            >
                                                 {appointment.status}
                                             </span>
                                         </div>
@@ -427,7 +466,11 @@ export default function PatientDashboard({
                                                         </span>
 
                                                         <span className="font-bold text-[#173653]">
-                                                            {formatCurrency(appointment.payment.amount)}
+                                                            {formatCurrency(
+                                                                appointment
+                                                                    .payment
+                                                                    .amount,
+                                                            )}
                                                         </span>
                                                     </div>
 
@@ -437,7 +480,11 @@ export default function PatientDashboard({
                                                         </span>
 
                                                         <span className="font-semibold text-slate-700">
-                                                            {appointment.payment.method}
+                                                            {
+                                                                appointment
+                                                                    .payment
+                                                                    .method
+                                                            }
                                                         </span>
                                                     </div>
 
@@ -446,20 +493,62 @@ export default function PatientDashboard({
                                                             Status pembayaran
                                                         </span>
 
-                                                        <span className="font-semibold text-emerald-700">
-                                                            {appointment.payment.status}
+                                                        <span
+                                                            className={`font-semibold ${
+                                                                appointment
+                                                                    .payment
+                                                                    .status ===
+                                                                'Lunas'
+                                                                    ? 'text-emerald-700'
+                                                                    : appointment
+                                                                            .payment
+                                                                            .status ===
+                                                                        'Belum Dibayar'
+                                                                      ? 'text-amber-700'
+                                                                      : 'text-red-700'
+                                                            }`}
+                                                        >
+                                                            {
+                                                                appointment
+                                                                    .payment
+                                                                    .status
+                                                            }
                                                         </span>
                                                     </div>
 
-                                                    {appointment.payment.receipt_number && (
+                                                    <MidtransPaymentBox
+                                                        payment={
+                                                            appointment.payment
+                                                        }
+                                                    />
+
+                                                    <PatientPaymentAction
+                                                        appointmentId={
+                                                            appointment.id
+                                                        }
+                                                        appointmentStatus={
+                                                            appointment.status
+                                                        }
+                                                        payment={
+                                                            appointment.payment
+                                                        }
+                                                    />
+
+                                                    {appointment.payment
+                                                        .receipt_number && (
                                                         <div className="border-t border-slate-200 pt-4">
                                                             <div className="mb-3 flex flex-wrap justify-between gap-2">
                                                                 <span className="text-slate-500">
-                                                                    Nomor kuitansi
+                                                                    Nomor
+                                                                    kuitansi
                                                                 </span>
 
                                                                 <span className="font-semibold text-[#173653]">
-                                                                    {appointment.payment.receipt_number}
+                                                                    {
+                                                                        appointment
+                                                                            .payment
+                                                                            .receipt_number
+                                                                    }
                                                                 </span>
                                                             </div>
 
@@ -467,21 +556,43 @@ export default function PatientDashboard({
                                                                 href={`/payments/${appointment.payment.id}/receipt`}
                                                                 className="inline-flex items-center gap-2 rounded-xl bg-[#173653] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#234D75]"
                                                             >
-                                                                <ReceiptText size={16} />
+                                                                <ReceiptText
+                                                                    size={16}
+                                                                />
                                                                 Lihat Kuitansi
-                                                                <ArrowRight size={14} />
+                                                                <ArrowRight
+                                                                    size={14}
+                                                                />
                                                             </Link>
                                                         </div>
                                                     )}
                                                 </div>
                                             ) : (
-                                                <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                                                    {appointment.status === 'Selesai'
-                                                        ? 'Pembayaran untuk kunjungan ini belum dicatat.'
-                                                        : ['Tidak Hadir', 'Dibatalkan'].includes(appointment.status)
-                                                            ? 'Tidak ada tagihan untuk kunjungan ini.'
-                                                            : 'Pembayaran dilakukan setelah kunjungan selesai.'}
-                                                </p>
+                                                <>
+                                                    <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                                                        {appointment.status ===
+                                                        'Selesai'
+                                                            ? 'Pembayaran untuk kunjungan ini belum dicatat.'
+                                                            : [
+                                                                    'Tidak Hadir',
+                                                                    'Dibatalkan',
+                                                                ].includes(
+                                                                    appointment.status,
+                                                                )
+                                                              ? 'Tidak ada tagihan untuk kunjungan ini.'
+                                                              : 'Pembayaran dilakukan setelah kunjungan selesai.'}
+                                                    </p>
+
+                                                    <PatientPaymentAction
+                                                        appointmentId={
+                                                            appointment.id
+                                                        }
+                                                        appointmentStatus={
+                                                            appointment.status
+                                                        }
+                                                        payment={null}
+                                                    />
+                                                </>
                                             )}
                                         </div>
                                     </div>
@@ -497,7 +608,8 @@ export default function PatientDashboard({
                                     </h3>
 
                                     <p className="mt-2 text-sm text-slate-500">
-                                        Informasi kunjungan Anda akan ditampilkan di sini.
+                                        Informasi kunjungan Anda akan
+                                        ditampilkan di sini.
                                     </p>
 
                                     <Link
@@ -537,7 +649,9 @@ export default function PatientDashboard({
                                 </h3>
 
                                 <p className="mt-1 text-sm leading-relaxed text-slate-500">
-                                    Pastikan nama, nomor WhatsApp, dan informasi pribadi Anda selalu benar agar proses pelayanan berjalan dengan lancar.
+                                    Pastikan nama, nomor WhatsApp, dan informasi
+                                    pribadi Anda selalu benar agar proses
+                                    pelayanan berjalan dengan lancar.
                                 </p>
 
                                 <Link
@@ -554,8 +668,8 @@ export default function PatientDashboard({
 
                     {/* Informasi Layanan */}
                     <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#173653] to-[#28547C] p-6 text-white shadow-lg shadow-[#173653]/15 sm:p-7">
-                        <div className="absolute -right-8 -top-10 h-44 w-44 rounded-full border-[24px] border-white/5" />
-                        <div className="absolute -bottom-16 right-24 h-36 w-36 rounded-full bg-white/5" />
+                        <div className="absolute -top-10 -right-8 h-44 w-44 rounded-full border-[24px] border-white/5" />
+                        <div className="absolute right-24 -bottom-16 h-36 w-36 rounded-full bg-white/5" />
 
                         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-start gap-4">
@@ -569,7 +683,9 @@ export default function PatientDashboard({
                                     </h3>
 
                                     <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-100">
-                                        Jika membutuhkan bantuan atau informasi mengenai layanan, silakan kunjungi Pusat Bantuan.
+                                        Jika membutuhkan bantuan atau informasi
+                                        mengenai layanan, silakan kunjungi Pusat
+                                        Bantuan.
                                     </p>
                                 </div>
                             </div>
@@ -585,7 +701,8 @@ export default function PatientDashboard({
                     </section>
 
                     <footer className="border-t border-slate-200 py-5 text-center text-xs text-slate-400">
-                        © {new Date().getFullYear()} Terapi Ori. Sistem Informasi Klinik.
+                        © {new Date().getFullYear()} Terapi Ori. Sistem
+                        Informasi Klinik.
                     </footer>
                 </main>
             </div>

@@ -66,14 +66,14 @@ export default function Index({ patients, filters }: Props) {
         <>
             <Head title="Data Pasien - Terapi Ori" />
 
-            <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-8">
+            <div className="min-h-screen bg-[#F5F7FB] px-4 py-8 sm:px-8">
                 <div className="mx-auto max-w-7xl">
                     <div className="mb-8">
-                        <p className="text-sm font-medium text-blue-600">
+                        <p className="text-xs font-semibold tracking-[0.14em] text-[#527092] uppercase">
                             Manajemen Pasien
                         </p>
 
-                        <h1 className="mt-1 text-3xl font-bold text-slate-800">
+                        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#173653] sm:text-3xl">
                             Data Pasien
                         </h1>
 
@@ -147,13 +147,13 @@ export default function Index({ patients, filters }: Props) {
                                                 setSearch(event.target.value)
                                             }
                                             placeholder="Cari nama atau WhatsApp..."
-                                            className="w-full rounded-lg border border-slate-300 py-2.5 pr-3 pl-10 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                            className="w-full rounded-lg border border-slate-300 py-2.5 pr-3 pl-10 text-sm transition outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                                         />
                                     </div>
 
                                     <button
                                         type="submit"
-                                        className="rounded-lg bg-[#162D4A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1E3A5F]"
+                                        className="rounded-xl bg-[#173653] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#234D75]"
                                     >
                                         Cari
                                     </button>
@@ -167,59 +167,78 @@ export default function Index({ patients, filters }: Props) {
                                     <table className="w-full min-w-[700px] text-left text-sm">
                                         <thead className="bg-slate-50 text-xs text-slate-500 uppercase">
                                             <tr>
-                                                <th className="px-6 py-4">No.</th>
-                                                <th className="px-6 py-4">Nama Pasien</th>
-                                                <th className="px-6 py-4">WhatsApp</th>
-                                                <th className="px-6 py-4">Jenis Kelamin</th>
-                                                <th className="px-6 py-4">Tanggal Lahir</th>
-                                                <th className="px-6 py-4 text-center">Aksi</th>
+                                                <th className="px-6 py-4">
+                                                    No.
+                                                </th>
+                                                <th className="px-6 py-4">
+                                                    Nama Pasien
+                                                </th>
+                                                <th className="px-6 py-4">
+                                                    WhatsApp
+                                                </th>
+                                                <th className="px-6 py-4">
+                                                    Jenis Kelamin
+                                                </th>
+                                                <th className="px-6 py-4">
+                                                    Tanggal Lahir
+                                                </th>
+                                                <th className="px-6 py-4 text-center">
+                                                    Aksi
+                                                </th>
                                             </tr>
                                         </thead>
 
                                         <tbody className="divide-y divide-slate-100">
-                                            {patients.data.map((patient, index) => (
-                                                <tr
-                                                    key={patient.id}
-                                                    className="transition hover:bg-slate-50"
-                                                >
-                                                    <td className="px-6 py-4 text-slate-500">
-                                                        {(patients.from || 1) + index}
-                                                    </td>
+                                            {patients.data.map(
+                                                (patient, index) => (
+                                                    <tr
+                                                        key={patient.id}
+                                                        className="transition hover:bg-slate-50"
+                                                    >
+                                                        <td className="px-6 py-4 text-slate-500">
+                                                            {(patients.from ||
+                                                                1) + index}
+                                                        </td>
 
-                                                    <td className="px-6 py-4 font-semibold text-slate-800">
-                                                        {patient.name}
-                                                    </td>
+                                                        <td className="px-6 py-4 font-semibold text-slate-800">
+                                                            {patient.name}
+                                                        </td>
 
-                                                    <td className="px-6 py-4 text-slate-600">
-                                                        {patient.whatsapp}
-                                                    </td>
+                                                        <td className="px-6 py-4 text-slate-600">
+                                                            {patient.whatsapp}
+                                                        </td>
 
-                                                    <td className="px-6 py-4 text-slate-600">
-                                                        {patient.gender}
-                                                    </td>
+                                                        <td className="px-6 py-4 text-slate-600">
+                                                            {patient.gender}
+                                                        </td>
 
-                                                    <td className="px-6 py-4 text-slate-600">
-                                                        {formatDate(patient.birth_date)}
-                                                    </td>
+                                                        <td className="px-6 py-4 text-slate-600">
+                                                            {formatDate(
+                                                                patient.birth_date,
+                                                            )}
+                                                        </td>
 
-                                                    <td className="px-6 py-4 text-center">
-                                                        <Link
-                                                            href={`/patients/${patient.id}`}
-                                                            className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
-                                                        >
-                                                            <Eye className="size-4" />
-                                                            Detail
-                                                        </Link>
-                                                    </td>
-                                                </tr>
-                                            ))}
+                                                        <td className="px-6 py-4 text-center">
+                                                            <Link
+                                                                href={`/patients/${patient.id}`}
+                                                                className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                                                            >
+                                                                <Eye className="size-4" />
+                                                                Detail
+                                                            </Link>
+                                                        </td>
+                                                    </tr>
+                                                ),
+                                            )}
                                         </tbody>
                                     </table>
                                 </div>
 
                                 <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 px-5 py-4 sm:px-6">
                                     <p className="text-sm text-slate-500">
-                                        Menampilkan {patients.from || 0}–{patients.to || 0} dari {patients.total} pasien
+                                        Menampilkan {patients.from || 0}–
+                                        {patients.to || 0} dari {patients.total}{' '}
+                                        pasien
                                     </p>
 
                                     <div className="flex flex-wrap items-center gap-1">
@@ -239,7 +258,8 @@ export default function Index({ patients, filters }: Props) {
                                             >
                                                 {index === 0 ? (
                                                     <ChevronLeft className="size-4" />
-                                                ) : index === patients.links.length - 1 ? (
+                                                ) : index ===
+                                                  patients.links.length - 1 ? (
                                                     <ChevronRight className="size-4" />
                                                 ) : (
                                                     <span

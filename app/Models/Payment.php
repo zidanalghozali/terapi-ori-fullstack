@@ -19,6 +19,9 @@ class Payment extends Model
         'midtrans_transaction_status',
         'qr_code_url',
         'qr_string',
+        'payment_url',
+        'va_bank',
+        'va_number',
         'expires_at',
     ];
 

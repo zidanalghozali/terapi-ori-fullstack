@@ -51,6 +51,12 @@ class PatientDashboardController extends Controller
                         'method' => $appointment->payment->method,
                         'status' => $appointment->payment->status,
                         'paid_at' => $appointment->payment->paid_at?->toISOString(),
+                        'qr_code_url' => $appointment->payment->qr_code_url,
+                        'payment_url' => $appointment->payment->payment_url,
+                        'va_bank' => $appointment->payment->va_bank,
+                        'va_number' => $appointment->payment->va_number,
+                        'midtrans_order_id' => $appointment->payment->midtrans_order_id,
+                        'expires_at' => $appointment->payment->expires_at?->toISOString(),
                     ] : null,
                 ];
             })->values(),
