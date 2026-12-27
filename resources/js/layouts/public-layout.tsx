@@ -44,7 +44,7 @@ export default function PublicLayout({
             : '/dashboard-pasien'
         : login();
 
-    const ctaLabel = 'Login';
+    const ctaLabel = user ? 'Dashboard' : 'Login';
 
     const closeMenu = () => setMenuOpen(false);
 

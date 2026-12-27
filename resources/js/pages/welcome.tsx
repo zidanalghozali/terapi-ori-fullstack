@@ -8,7 +8,6 @@ import {
     Sparkles,
 } from 'lucide-react';
 import PublicLayout from '@/layouts/public-layout';
-import { login } from '@/routes';
 
 export default function Welcome() {
     return (
@@ -51,13 +50,6 @@ export default function Welcome() {
                                 className="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-center text-sm font-semibold text-slate-700 transition hover:border-[#173653] hover:bg-[#173653]/5 hover:text-[#173653] sm:w-auto sm:text-base"
                             >
                                 Lihat Jadwal
-                            </Link>
-
-                            <Link
-                                href={login()}
-                                className="inline-flex w-full items-center justify-center rounded-xl border border-[#173653]/25 px-6 py-3.5 text-center text-sm font-semibold text-[#173653] transition hover:bg-[#173653]/5 sm:w-auto sm:text-base"
-                            >
-                                Masuk Akun
                             </Link>
                         </div>
 
