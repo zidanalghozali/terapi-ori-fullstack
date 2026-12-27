@@ -1,15 +1,27 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     CalendarCheck2,
     Clock,
     HeartPulse,
+    LogIn,
     ShieldCheck,
     Sparkles,
 } from 'lucide-react';
 import PublicLayout from '@/layouts/public-layout';
+import { login } from '@/routes';
 
 export default function Welcome() {
+    const { auth } = usePage().props as unknown as {
+        auth?: { user?: { role: string } | null };
+    };
+    const user = auth?.user ?? null;
+    const loginHref = user
+        ? user.role === 'admin'
+            ? '/dashboard'
+            : '/dashboard-pasien'
+        : login();
+
     return (
         <PublicLayout activePath="/">
             <Head title="Terapi Ori - Beranda" />
@@ -52,6 +64,17 @@ export default function Welcome() {
                                 Lihat Jadwal
                             </Link>
                         </div>
+
+                        <p className="mt-4 text-sm text-slate-600">
+                            {user ? 'Sudah masuk ke akun Anda?' : 'Sudah pernah mendaftar?'}{' '}
+                            <Link
+                                href={loginHref}
+                                className="inline-flex items-center gap-1 font-bold text-[#173653] underline underline-offset-4 transition hover:text-[#2B5882]"
+                            >
+                                <LogIn className="size-4" />
+                                {user ? 'Buka Dashboard' : 'Login di sini'}
+                            </Link>
+                        </p>
 
                         <div className="mt-8 flex flex-wrap items-center gap-5 border-t border-slate-100 pt-6 text-xs font-medium text-slate-500 sm:text-sm">
                             <span className="flex items-center gap-2">

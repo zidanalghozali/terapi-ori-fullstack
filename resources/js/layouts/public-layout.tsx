@@ -91,30 +91,30 @@ export default function PublicLayout({
                         })}
                     </nav>
 
-                    <div className="hidden md:block">
+                    <div className="flex items-center gap-2">
                         <Link
                             href={ctaHref}
-                            className="inline-flex items-center gap-2 rounded-xl bg-[#173653] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#234D75]"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#173653] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#234D75] sm:px-5 sm:py-2.5 sm:text-sm"
                         >
                             {ctaLabel}
-                            <ArrowRight className="size-4" />
+                            <ArrowRight className="size-3.5 sm:size-4" />
                         </Link>
-                    </div>
 
-                    <button
-                        type="button"
-                        onClick={() => setMenuOpen(!menuOpen)}
-                        aria-label={
-                            menuOpen
-                                ? 'Tutup menu navigasi'
-                                : 'Buka menu navigasi'
-                        }
-                        aria-expanded={menuOpen}
-                        aria-controls="mobile-navigation"
-                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-[#173653] transition hover:bg-slate-100 md:hidden"
-                    >
-                        {menuOpen ? <X size={22} /> : <Menu size={22} />}
-                    </button>
+                        <button
+                            type="button"
+                            onClick={() => setMenuOpen(!menuOpen)}
+                            aria-label={
+                                menuOpen
+                                    ? 'Tutup menu navigasi'
+                                    : 'Buka menu navigasi'
+                            }
+                            aria-expanded={menuOpen}
+                            aria-controls="mobile-navigation"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-[#173653] transition hover:bg-slate-100 sm:h-10 sm:w-10 md:hidden"
+                        >
+                            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+                        </button>
+                    </div>
                 </div>
 
                 {menuOpen && (
