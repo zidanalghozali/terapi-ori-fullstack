@@ -222,8 +222,12 @@ class PaymentController extends Controller
                     $payment->delete();
                 }
 
+                $reason = empty(config('midtrans.server_key'))
+                    ? 'MIDTRANS_SERVER_KEY belum dikonfigurasi di server.'
+                    : $this->formatMidtransError($exception->getMessage());
+
                 return redirect()->back()->withErrors([
-                    'method' => 'Transaksi QRIS gagal dibuat. Periksa kunci Midtrans Sandbox atau coba kembali.',
+                    'method' => 'Transaksi QRIS gagal dibuat. ' . $reason,
                 ]);
             }
 
@@ -289,8 +293,12 @@ class PaymentController extends Controller
                 $payment->delete();
             }
 
+            $reason = empty(config('midtrans.server_key'))
+                ? 'MIDTRANS_SERVER_KEY belum dikonfigurasi di server.'
+                : $this->formatMidtransError($exception->getMessage());
+
             return redirect()->back()->withErrors([
-                'method' => 'Transaksi Transfer Bank Midtrans gagal dibuat. Periksa kunci Midtrans Sandbox atau coba kembali.',
+                'method' => 'Transaksi Transfer Bank Midtrans gagal dibuat. ' . $reason,
             ]);
         }
 
@@ -553,5 +561,26 @@ class PaymentController extends Controller
         }
 
         return [null, null];
+    }
+
+    private function formatMidtransError(string $message): string
+    {
+        if (str_contains($message, 'ServerKey/ClientKey is null') || str_contains($message, 'empty string')) {
+            return 'MIDTRANS_SERVER_KEY belum dikonfigurasi di server.';
+        }
+
+        if (str_contains($message, 'HTTP status code: 401')) {
+            return 'Kunci Midtrans Sandbox tidak valid atau mode produksi/sandbox tidak sesuai (401).';
+        }
+
+        if (str_contains($message, 'HTTP status code: 403')) {
+            return 'Akses API Midtrans ditolak untuk metode ini (403).';
+        }
+
+        if (str_contains($message, 'CURL Error:')) {
+            return 'Koneksi ke server Midtrans gagal.';
+        }
+
+        return 'Periksa kunci Midtrans Sandbox atau coba kembali.';
     }
 }

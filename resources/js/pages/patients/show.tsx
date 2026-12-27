@@ -489,7 +489,7 @@ function RescheduleForm({
 }
 
 function AppointmentHistory({ appointment }: { appointment: Appointment }) {
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors, clearErrors } = useForm({
         method: 'Tunai',
         bank: 'bca',
     });
@@ -636,9 +636,10 @@ function AppointmentHistory({ appointment }: { appointment: Appointment }) {
 
                             <select
                                 value={data.method}
-                                onChange={(event) =>
-                                    setData('method', event.target.value)
-                                }
+                                onChange={(event) => {
+                                    clearErrors('method');
+                                    setData('method', event.target.value);
+                                }}
                                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
                             >
                                 <option value="Tunai">Tunai</option>
