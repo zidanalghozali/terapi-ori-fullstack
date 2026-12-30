@@ -203,6 +203,41 @@ export default function Welcome() {
                 </div>
             </section>
 
+            {/* VIDEO PENGENALAN */}
+            <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 sm:pb-20">
+                <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                    <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+                        <div>
+                            <span className="text-xs font-bold tracking-widest text-[#315D80] uppercase sm:text-sm">
+                                Video Layanan
+                            </span>
+                            <h2 className="mt-2 text-2xl font-bold text-[#173653] sm:text-3xl">
+                                Mengenal Terapi Ori Lebih Dekat
+                            </h2>
+                        </div>
+                        <p className="text-sm text-slate-500">
+                            Putar video untuk melihat gambaran layanan Terapi Ori.
+                        </p>
+                    </div>
+
+                    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#0F263D]">
+                        <video
+                            controls
+                            playsInline
+                            preload="metadata"
+                            poster="/images/terapi-ori-logo.jpg"
+                            className="mx-auto max-h-[520px] w-full object-contain"
+                        >
+                            <source
+                                src="/videos/terapi-ori-video.mp4"
+                                type="video/mp4"
+                            />
+                            Browser Anda tidak mendukung pemutaran video HTML5.
+                        </video>
+                    </div>
+                </div>
+            </section>
+
             {/* CARA KERJA */}
             <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 sm:pb-20">
                 <div className="mb-8 text-center">
