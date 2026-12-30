@@ -28,9 +28,13 @@ export default function AuthSimpleLayout({
                     <div className="mb-6 flex flex-col items-center gap-3 text-center">
                         <Link
                             href={home()}
-                            className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#173653] to-[#2B5882] text-white shadow-sm transition hover:scale-105"
+                            className="flex h-14 w-24 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-1 shadow-sm transition hover:scale-105"
                         >
-                            <HeartPulse className="size-6" />
+                            <img
+                                src="/images/terapi-ori-logo.jpg"
+                                alt="Logo Terapi Ori"
+                                className="h-full w-full rounded-xl object-cover"
+                            />
                         </Link>
 
                         <div className="space-y-1.5">

@@ -27,22 +27,31 @@ export default function Welcome() {
             <Head title="Terapi Ori - Beranda" />
 
             {/* HERO */}
-            <section className="relative overflow-hidden bg-white">
-                <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 md:grid-cols-2 md:gap-12 md:py-24">
+            <section className="relative overflow-hidden bg-gradient-to-br from-[#0F263D] via-[#173653] to-[#28547C] text-white">
+                <img
+                    src="/images/terapi-ori-poster.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-10 mix-blend-luminosity"
+                />
+                <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-sky-400/20 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-blue-300/10 blur-3xl" />
+
+                <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 md:grid-cols-2 md:gap-12 md:py-24">
                     <div>
-                        <span className="inline-flex items-center gap-2 rounded-full border border-[#173653]/15 bg-[#173653]/5 px-4 py-1.5 text-xs font-semibold text-[#173653] sm:text-sm">
-                            <Sparkles className="size-3.5" />
-                            Selamat Datang di Terapi Ori
+                        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-blue-100 backdrop-blur-xs sm:text-sm">
+                            <Sparkles className="size-3.5 text-sky-300" />
+                            Layanan Terapi Listrik · Est. 2010
                         </span>
 
-                        <h1 className="mt-5 text-3xl leading-tight font-extrabold tracking-tight text-[#173653] sm:mt-6 sm:text-4xl md:text-5xl">
+                        <h1 className="mt-5 text-3xl leading-tight font-extrabold tracking-tight text-white sm:mt-6 sm:text-4xl md:text-5xl">
                             Pelayanan Terapi dengan{' '}
-                            <span className="bg-gradient-to-r from-[#173653] to-[#3B74A6] bg-clip-text text-transparent">
+                            <span className="text-sky-300">
                                 Sistem Pendaftaran Online
                             </span>
                         </h1>
 
-                        <p className="mt-5 max-w-xl text-sm leading-7 text-slate-600 sm:mt-6 sm:text-base sm:leading-8">
+                        <p className="mt-5 max-w-xl text-sm leading-7 text-blue-100/90 sm:mt-6 sm:text-base sm:leading-8">
                             Terapi Ori menyediakan layanan terapi dengan sistem
                             pendaftaran dan penjadwalan terstruktur agar pasien
                             dapat memilih waktu kunjungan sebelum datang.
@@ -51,7 +60,7 @@ export default function Welcome() {
                         <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-3.5">
                             <Link
                                 href="/pendaftaran"
-                                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#173653] px-6 py-3.5 text-center text-sm font-semibold text-white shadow-lg shadow-[#173653]/15 transition hover:-translate-y-0.5 hover:bg-[#244968] sm:w-auto sm:text-base"
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-center text-sm font-bold text-[#173653] shadow-lg shadow-slate-950/20 transition hover:-translate-y-0.5 hover:bg-blue-50 sm:w-auto sm:text-base"
                             >
                                 Daftar Sekarang
                                 <ArrowRight className="size-4" />
@@ -59,30 +68,30 @@ export default function Welcome() {
 
                             <Link
                                 href="/jadwal"
-                                className="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-center text-sm font-semibold text-slate-700 transition hover:border-[#173653] hover:bg-[#173653]/5 hover:text-[#173653] sm:w-auto sm:text-base"
+                                className="inline-flex w-full items-center justify-center rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-center text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 sm:w-auto sm:text-base"
                             >
                                 Lihat Jadwal
                             </Link>
                         </div>
 
-                        <p className="mt-4 text-sm text-slate-600">
+                        <p className="mt-4 text-sm text-blue-100/90">
                             {user ? 'Sudah masuk ke akun Anda?' : 'Sudah pernah mendaftar?'}{' '}
                             <Link
                                 href={loginHref}
-                                className="inline-flex items-center gap-1 font-bold text-[#173653] underline underline-offset-4 transition hover:text-[#2B5882]"
+                                className="inline-flex items-center gap-1 font-bold text-white underline decoration-sky-300/80 underline-offset-4 transition hover:text-sky-200"
                             >
                                 <LogIn className="size-4" />
                                 {user ? 'Buka Dashboard' : 'Login di sini'}
                             </Link>
                         </p>
 
-                        <div className="mt-8 flex flex-wrap items-center gap-5 border-t border-slate-100 pt-6 text-xs font-medium text-slate-500 sm:text-sm">
+                        <div className="mt-8 flex flex-wrap items-center gap-5 border-t border-white/15 pt-6 text-xs font-medium text-blue-100 sm:text-sm">
                             <span className="flex items-center gap-2">
-                                <CalendarCheck2 className="size-4 text-[#173653]" />
+                                <CalendarCheck2 className="size-4 text-sky-300" />
                                 Buka Senin – Minggu
                             </span>
                             <span className="flex items-center gap-2">
-                                <ShieldCheck className="size-4 text-[#173653]" />
+                                <ShieldCheck className="size-4 text-sky-300" />
                                 Antrean Terjadwal & Rapi
                             </span>
                         </div>
@@ -90,31 +99,30 @@ export default function Welcome() {
 
                     {/* HERO INFORMATION CARD */}
                     <div className="relative min-w-0">
-                        <div className="absolute -top-8 -right-8 h-44 w-44 rounded-full bg-blue-200/60 blur-3xl" />
-                        <div className="absolute -bottom-8 -left-8 h-44 w-44 rounded-full bg-slate-300/70 blur-3xl" />
-
-                        <div className="relative rounded-3xl bg-gradient-to-br from-[#173653] via-[#214669] to-[#315D80] p-6 text-white shadow-2xl shadow-[#173653]/20 sm:p-8 md:p-10">
-                            <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-white/10 shadow-inner sm:mb-10 sm:h-16 sm:w-16">
-                                <HeartPulse className="size-7 text-white" />
+                        <div className="relative rounded-3xl border border-white/15 bg-white/10 p-6 text-white shadow-2xl backdrop-blur-md sm:p-8">
+                            <div className="mb-6 overflow-hidden rounded-2xl border border-white/20 bg-white p-3 shadow-md">
+                                <img
+                                    src="/images/terapi-ori-logo.jpg"
+                                    alt="Terapi Ori - The Best Healthy Solution"
+                                    className="mx-auto max-h-40 w-full rounded-xl object-contain"
+                                />
                             </div>
 
-                            <p className="text-xs font-semibold tracking-wider text-blue-200 sm:text-sm">
+                            <p className="text-xs font-semibold tracking-wider text-sky-200 sm:text-sm">
                                 INFORMASI LAYANAN
                             </p>
 
-                            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
-                                Satu Layanan,
-                                <br />
-                                Jadwal Lebih Teratur.
+                            <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+                                Satu Layanan, Jadwal Lebih Teratur.
                             </h2>
 
-                            <p className="mt-4 text-sm leading-7 text-blue-100 sm:text-base">
+                            <p className="mt-3 text-sm leading-7 text-blue-100 sm:text-base">
                                 Pasien dapat melakukan pendaftaran dan memilih
                                 jadwal kunjungan sesuai slot yang tersedia.
                             </p>
 
-                            <div className="mt-7 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4">
-                                <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-xs sm:p-4">
+                            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+                                <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5 sm:p-4">
                                     <p className="text-2xl font-bold sm:text-3xl">
                                         15
                                     </p>
@@ -123,7 +131,7 @@ export default function Welcome() {
                                     </p>
                                 </div>
 
-                                <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-xs sm:p-4">
+                                <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5 sm:p-4">
                                     <p className="text-2xl font-bold sm:text-3xl">
                                         14
                                     </p>
@@ -166,19 +174,92 @@ export default function Welcome() {
                         </Link>
                     </div>
 
-                    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition hover:shadow-md sm:p-8 md:p-12">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#173653] text-white shadow-sm sm:h-16 sm:w-16">
-                            <HeartPulse className="size-7" />
+                    <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:shadow-md sm:p-6">
+                        <div className="overflow-hidden rounded-2xl border border-slate-100 bg-[#F8FAFD]">
+                            <img
+                                src="/images/terapi-ori-poster.jpg"
+                                alt="Terapi Ori - Layanan Terapi Kesehatan"
+                                className="mx-auto max-h-[420px] w-full object-contain"
+                            />
                         </div>
 
-                        <h3 className="mt-5 text-xl font-bold text-[#173653] sm:mt-6 sm:text-2xl">
-                            Pelayanan Terorganisir
-                        </h3>
+                        <div className="mt-5 px-2 pb-2">
+                            <div className="flex items-center gap-2.5">
+                                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#173653] text-white">
+                                    <HeartPulse className="size-5" />
+                                </div>
+                                <h3 className="text-lg font-bold text-[#173653] sm:text-xl">
+                                    Pelayanan Terorganisir
+                                </h3>
+                            </div>
 
-                        <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
-                            Sistem informasi berbasis web membantu proses
-                            pendaftaran, penjadwalan, dan pengelolaan antrean
-                            pasien menjadi lebih terstruktur.
+                            <p className="mt-3 text-sm leading-7 text-slate-600">
+                                Sistem informasi berbasis web membantu proses
+                                pendaftaran, penjadwalan, dan pengelolaan antrean
+                                pasien menjadi lebih terstruktur.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* CARA KERJA */}
+            <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 sm:pb-20">
+                <div className="mb-8 text-center">
+                    <span className="text-xs font-bold tracking-widest text-[#315D80] uppercase sm:text-sm">
+                        Alur Layanan
+                    </span>
+                    <h2 className="mt-2 text-2xl font-bold text-[#173653] sm:text-3xl">
+                        Bagaimana Terapi Ori Bekerja?
+                    </h2>
+                </div>
+
+                <div className="grid gap-5 md:grid-cols-3">
+                    <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+                        <span className="pointer-events-none absolute top-4 right-5 text-5xl font-black text-slate-100">
+                            01
+                        </span>
+                        <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#173653]">
+                            TAHAP 01
+                        </span>
+                        <h3 className="mt-4 text-lg font-bold text-[#173653]">
+                            Daftar & Pilih Jadwal
+                        </h3>
+                        <p className="mt-2 text-sm leading-6 text-slate-600">
+                            Buat akun pasien, pilih tanggal dan jam kunjungan
+                            yang tersedia, lalu dapatkan nomor antrean otomatis.
+                        </p>
+                    </div>
+
+                    <div className="relative overflow-hidden rounded-3xl border border-blue-200 bg-[#EFF5FB] p-6 shadow-sm sm:p-7">
+                        <span className="pointer-events-none absolute top-4 right-5 text-5xl font-black text-blue-200/70">
+                            02
+                        </span>
+                        <span className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold text-[#173653]">
+                            TAHAP 02
+                        </span>
+                        <h3 className="mt-4 text-lg font-bold text-[#173653]">
+                            Datang Sesuai Antrean
+                        </h3>
+                        <p className="mt-2 text-sm leading-6 text-slate-600">
+                            Pantau status kunjungan dari dashboard pasien dan
+                            datang sesuai jam sesi yang telah dipilih.
+                        </p>
+                    </div>
+
+                    <div className="relative overflow-hidden rounded-3xl bg-[#173653] p-6 text-white shadow-md sm:p-7">
+                        <span className="pointer-events-none absolute top-4 right-5 text-5xl font-black text-white/10">
+                            03
+                        </span>
+                        <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-sky-200">
+                            TAHAP 03
+                        </span>
+                        <h3 className="mt-4 text-lg font-bold text-white">
+                            Pembayaran & Kuitansi
+                        </h3>
+                        <p className="mt-2 text-sm leading-6 text-blue-100">
+                            Setelah sesi selesai, selesaikan pembayaran melalui
+                            Tunai, QRIS, atau Transfer Bank dan unduh kuitansi.
                         </p>
                     </div>
                 </div>

@@ -57,8 +57,12 @@ export default function PublicLayout({
                         onClick={closeMenu}
                         className="group flex items-center gap-3"
                     >
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#173653] to-[#2B5882] text-white shadow-sm transition group-hover:scale-105 sm:h-11 sm:w-11">
-                            <HeartPulse className="size-5" />
+                        <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm transition group-hover:scale-105 sm:h-11 sm:w-11">
+                            <img
+                                src="/images/terapi-ori-logo.jpg"
+                                alt="Logo Terapi Ori"
+                                className="h-full w-full rounded-lg object-cover"
+                            />
                         </div>
 
                         <div>

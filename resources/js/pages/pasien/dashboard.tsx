@@ -188,48 +188,65 @@ export default function PatientDashboard({ patient, appointments }: Props) {
 
             <div className="min-h-screen bg-[#F5F7FB] text-slate-800">
                 <main className="mx-auto max-w-[1600px] space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-                    {/* Header */}
-                    <section className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-                        <div>
-                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-[#527092] uppercase">
-                                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                                Sistem Informasi Terapi Ori
-                            </div>
+                    {/* Header Banner */}
+                    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F263D] via-[#173653] to-[#28547C] p-6 text-white shadow-lg shadow-[#173653]/15 sm:p-8">
+                        <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-sky-400/15 blur-3xl" />
 
-                            <h1 className="text-2xl font-bold tracking-tight text-[#173653] sm:text-3xl">
-                                Dashboard Pasien
-                            </h1>
-
-                            <p className="mt-2 text-sm text-slate-500">
-                                Selamat datang, {patient.name}. Pantau jadwal
-                                dan informasi kunjungan terapi Anda.
-                            </p>
-                        </div>
-
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                            <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#1E4770]">
-                                    <CalendarDays size={20} />
+                        <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+                            <div className="flex items-start gap-4">
+                                <div className="hidden h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-white p-1 shadow-sm sm:flex">
+                                    <img
+                                        src="/images/terapi-ori-logo.jpg"
+                                        alt="Logo Terapi Ori"
+                                        className="h-full w-full rounded-xl object-cover"
+                                    />
                                 </div>
 
                                 <div>
-                                    <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                                        Hari ini
-                                    </p>
-                                    <p className="mt-0.5 text-sm font-semibold text-slate-800">
-                                        {currentDate}
+                                    <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-sky-200 uppercase">
+                                        <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                                        Portal Pasien Terapi Ori
+                                    </span>
+
+                                    <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                                        Selamat Datang,{' '}
+                                        <span className="text-sky-300">
+                                            {patient.name}
+                                        </span>
+                                    </h1>
+
+                                    <p className="mt-1.5 text-sm text-blue-100/90">
+                                        Pantau jadwal kunjungan, nomor antrean,
+                                        dan status pembayaran terapi Anda.
                                     </p>
                                 </div>
                             </div>
 
-                            <Link
-                                href="/pendaftaran"
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#173653] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#173653]/15 transition hover:-translate-y-0.5 hover:bg-[#234D75] focus:ring-2 focus:ring-[#173653]/30 focus:ring-offset-2 focus:outline-none"
-                            >
-                                <CalendarPlus size={17} />
-                                Buat Kunjungan Baru
-                                <ArrowRight size={16} />
-                            </Link>
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                                <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xs">
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-sky-200">
+                                        <CalendarDays size={19} />
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[10px] font-semibold tracking-wider text-blue-200 uppercase">
+                                            Hari ini
+                                        </p>
+                                        <p className="mt-0.5 text-xs font-semibold text-white sm:text-sm">
+                                            {currentDate}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <Link
+                                    href="/pendaftaran"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-[#173653] shadow-sm transition hover:-translate-y-0.5 hover:bg-blue-50"
+                                >
+                                    <CalendarPlus size={17} />
+                                    Buat Kunjungan Baru
+                                    <ArrowRight size={16} />
+                                </Link>
+                            </div>
                         </div>
                     </section>
 
